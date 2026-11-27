@@ -45,11 +45,11 @@ public class JoinButton extends Feature {
             if (!(screen instanceof TitleScreen)) return;
             join = null;
             if (isOn()) layoutJoin(client, screen);
-            int my = screen.height - 34;
+            int menuY = screen.height - 34;
             // nach oben ausweichen, falls dort schon etwas liegt (z. B. Knoepfe anderer Mods)
-            for (int tries = 0; tries < 10 && overlaps(screen, screen.width - 96, my, 88, 20); tries++) my -= 24;
+            for (int tries = 0; tries < 10 && overlaps(screen, screen.width - 96, menuY, 88, 20); tries++) menuY -= 24;
             menu = ButtonWidget.builder(Text.literal("Jessentials"), b -> client.setScreen(new MenuScreen(screen)))
-                .dimensions(screen.width - 96, my, 88, 20).build();
+                .dimensions(screen.width - 96, menuY, 88, 20).build();
             Screens.getButtons(screen).add(menu);
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, d) -> paint(ctx, client, mx, my));
         });
