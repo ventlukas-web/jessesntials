@@ -32,7 +32,7 @@ jobs:
         with:
           name: jessentials-jar
           path: build/libs/jessentials-*[0-9].jar
-      - name: Release (ohne Luecke: Datei ersetzen statt Release loeschen)
+      - name: Release - Datei ersetzen statt Release loeschen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
