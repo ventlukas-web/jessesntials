@@ -68,28 +68,19 @@ public class JoinButton extends Feature {
     }
 
     /**
-     * Beitreten-Button genau an die Stelle des Einzelspieler-Knopfs setzen und alles in der mittleren Spalte
-     * ab dort um eine Zeile nach unten schieben – so ueberdeckt nichts etwas anderes.
+     * Beitreten-Button oberhalb von Einzelspieler in den freien Platz setzen. Kein anderer Knopf wird verschoben;
+     * ist die Stelle belegt, rueckt nur der Beitreten-Button weiter nach oben (oder wird weggelassen).
      */
     private void layoutJoin(MinecraftClient client, Screen screen) {
         net.minecraft.client.gui.widget.ClickableWidget sp = null;
         for (var b : Screens.getButtons(screen)) if (isKey(b, "menu.singleplayer")) { sp = b; break; }
-        int bw = 200, bh = 20, gap = 4, x = screen.width / 2 - bw / 2, y;
-        if (sp != null) {
-            bw = sp.getWidth(); x = sp.getX(); y = sp.getY();
-            int colL = sp.getX() - 30, colR = sp.getX() + sp.getWidth() + 30, from = sp.getY();
-            int shift = bh + gap;
-            for (var b : Screens.getButtons(screen)) {
-                boolean inColumn = b.getX() < colR && b.getX() + b.getWidth() > colL;
-                if (inColumn && b.getY() >= from) b.setY(b.getY() + shift);
-            }
-        } else {
-            // Fallback: ueber den Knoepfen der mittleren Spalte, sonst ganz oben
-            int top = screen.height;
-            for (var b : Screens.getButtons(screen)) if (b.getX() < x + bw && b.getX() + b.getWidth() > x) top = Math.min(top, b.getY());
-            y = Math.max(4, top - bh - gap);
-            if (overlaps(screen, x, y, bw, bh)) return; // kein Platz: lieber keinen Knopf als etwas verdecken
-        }
+        int bw = 200, bh = 20, gap = 4, x = screen.width / 2 - bw / 2;
+        int top = screen.height;
+        if (sp != null) { bw = sp.getWidth(); x = sp.getX(); top = sp.getY(); }
+        else for (var b : Screens.getButtons(screen)) if (b.getX() < x + bw && b.getX() + b.getWidth() > x) top = Math.min(top, b.getY());
+        int y = top - bh - gap;
+        while (y >= 4 && overlaps(screen, x, y, bw, bh)) y -= 4;
+        if (y < 4) return; // kein freier Platz: lieber kein Knopf als etwas verdecken
         join = ButtonWidget.builder(Text.literal(name() + " beitreten"), b -> connect(client, screen)).dimensions(x, y, bw, bh).build();
         Screens.getButtons(screen).add(join);
     }
