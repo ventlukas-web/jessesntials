@@ -26,11 +26,40 @@ final class JessiUpdater {
     private static final String API = "https://api.github.com/repos/ventlukas-web/jessesntials/releases/latest";
     private JessiUpdater() {}
 
+    /** true, sobald ein Update geladen/installiert ist (dann nicht nochmal laden). */
+    private static volatile boolean staged;
+
+    /**
+     * Beim Start pruefen (bei Fehlern bis zu 3x nach 30 s erneut) und danach alle 10 Minuten,
+     * damit auch ein neues Release waehrend des Spielens gefunden wird.
+     */
     static void start() {
         if (!JessiConfig.get().autoUpdate) { status = "Auto-Update aus"; return; }
-        Thread t = new Thread(JessiUpdater::run, "jessentials-updater");
+        Thread t = new Thread(() -> {
+            int fails = 0;
+            while (!staged && JessiConfig.get().autoUpdate) {
+                run();
+                boolean failed = status.startsWith("GitHub-Fehler") || status.startsWith("Fehler") || status.startsWith("Download fehlgeschlagen")
+                    || status.startsWith("kein Jar") || status.startsWith("Release ohne");
+                long wait = failed && fails++ < 3 ? 30_000 : 600_000;
+                if (!failed) fails = 0;
+                try { Thread.sleep(wait); } catch (InterruptedException e) { return; }
+            }
+        }, "jessentials-updater");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Hinweis sofort zeigen (Karte + Chat), falls man gerade spielt; sonst beim Betreten einer Welt. */
+    private static void tell(String msg) {
+        pendingNotice = msg;
+        try {
+            net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance();
+            mc.execute(() -> {
+                dev.jessentials.core.Notify.push("Jessentials-Update", msg);
+                if (mc.player != null) { dev.jessentials.core.Chat.info(msg); pendingNotice = null; }
+            });
+        } catch (Throwable ignored) {}
     }
 
     private static Path logFile() { return FabricLoader.getInstance().getConfigDir().resolve("jessentials-update.log"); }
@@ -82,7 +111,8 @@ final class JessiUpdater {
         return out;
     }
 
-    static void run() {
+    static synchronized void run() {
+        if (staged) { status = "Update bereit – Minecraft neu starten"; return; }
         try {
             status = "prüfe …";
             Path cur = FabricLoader.getInstance().getModContainer("jessentials").flatMap(c -> c.getOrigin().getPaths().stream().findFirst()).orElse(null);
@@ -128,13 +158,13 @@ final class JessiUpdater {
                 if (direct(cur, tmp, target, stamp)) {
                     status = "Update installiert – Neustart";
                     log("Update sofort installiert, aktiv beim naechsten Start");
-                    pendingNotice = "Jessentials-Update installiert – aktiv beim nächsten Start.";
+                    staged = true; tell("Update installiert – starte Minecraft neu, dann ist die neue Version aktiv.");
                     return;
                 }
                 Runtime.getRuntime().addShutdownHook(new Thread(() -> swap(cur, tmp, target, stamp)));
                 status = "Update beim Beenden";
                 log("Sofort-Tausch nicht moeglich, Update wird beim Beenden installiert");
-                pendingNotice = "Jessentials-Update bereit – wird beim Beenden installiert.";
+                staged = true; tell("Update geladen – wird beim Beenden installiert. Danach Minecraft neu starten.");
                 return;
             }
             status = "kein Jar im Release";
