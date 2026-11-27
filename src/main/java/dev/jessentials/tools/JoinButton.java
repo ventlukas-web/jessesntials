@@ -44,20 +44,54 @@ public class JoinButton extends Feature {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (!(screen instanceof TitleScreen)) return;
             join = null;
-            if (isOn()) {
-                int bw = 240, bh = 28, minY = screen.height;
-                for (var b : Screens.getButtons(screen)) minY = Math.min(minY, b.getY());
-                int y = minY - bh - 8;
-                if (y < 30) { int d = 30 - y; for (var b : Screens.getButtons(screen)) b.setY(b.getY() + d); y += d; }
-                join = ButtonWidget.builder(Text.literal(name() + " beitreten"), b -> connect(client, screen))
-                    .dimensions(screen.width / 2 - bw / 2, y, bw, bh).build();
-                Screens.getButtons(screen).add(join);
-            }
+            if (isOn()) layoutJoin(client, screen);
+            int my = screen.height - 34;
+            // nach oben ausweichen, falls dort schon etwas liegt (z. B. Knoepfe anderer Mods)
+            for (int tries = 0; tries < 10 && overlaps(screen, screen.width - 96, my, 88, 20); tries++) my -= 24;
             menu = ButtonWidget.builder(Text.literal("Jessentials"), b -> client.setScreen(new MenuScreen(screen)))
-                .dimensions(screen.width - 96, screen.height - 34, 88, 20).build();
+                .dimensions(screen.width - 96, my, 88, 20).build();
             Screens.getButtons(screen).add(menu);
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, d) -> paint(ctx, client, mx, my));
         });
+    }
+
+    private static boolean isKey(net.minecraft.client.gui.widget.ClickableWidget w, String key) {
+        return w.getMessage().getContent() instanceof net.minecraft.text.TranslatableTextContent t && t.getKey().equals(key);
+    }
+
+    private static boolean overlaps(Screen screen, int x, int y, int w, int h) {
+        for (var b : Screens.getButtons(screen)) {
+            if (!b.visible) continue;
+            if (x < b.getX() + b.getWidth() && x + w > b.getX() && y < b.getY() + b.getHeight() && y + h > b.getY()) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Beitreten-Button genau an die Stelle des Einzelspieler-Knopfs setzen und alles in der mittleren Spalte
+     * ab dort um eine Zeile nach unten schieben – so ueberdeckt nichts etwas anderes.
+     */
+    private void layoutJoin(MinecraftClient client, Screen screen) {
+        net.minecraft.client.gui.widget.ClickableWidget sp = null;
+        for (var b : Screens.getButtons(screen)) if (isKey(b, "menu.singleplayer")) { sp = b; break; }
+        int bw = 200, bh = 20, gap = 4, x = screen.width / 2 - bw / 2, y;
+        if (sp != null) {
+            bw = sp.getWidth(); x = sp.getX(); y = sp.getY();
+            int colL = sp.getX() - 30, colR = sp.getX() + sp.getWidth() + 30, from = sp.getY();
+            int shift = bh + gap;
+            for (var b : Screens.getButtons(screen)) {
+                boolean inColumn = b.getX() < colR && b.getX() + b.getWidth() > colL;
+                if (inColumn && b.getY() >= from) b.setY(b.getY() + shift);
+            }
+        } else {
+            // Fallback: ueber den Knoepfen der mittleren Spalte, sonst ganz oben
+            int top = screen.height;
+            for (var b : Screens.getButtons(screen)) if (b.getX() < x + bw && b.getX() + b.getWidth() > x) top = Math.min(top, b.getY());
+            y = Math.max(4, top - bh - gap);
+            if (overlaps(screen, x, y, bw, bh)) return; // kein Platz: lieber keinen Knopf als etwas verdecken
+        }
+        join = ButtonWidget.builder(Text.literal(name() + " beitreten"), b -> connect(client, screen)).dimensions(x, y, bw, bh).build();
+        Screens.getButtons(screen).add(join);
     }
 
     /** Die beiden Knoepfe im Jessi-Design ueber die Vanilla-Optik zeichnen. */
@@ -68,9 +102,7 @@ public class JoinButton extends Feature {
             int x = join.getX(), y = join.getY(), w = join.getWidth(), h = join.getHeight();
             Ui.tile(ctx, x, y, w, h, hover, true);
             String t = name() + " beitreten";
-            ctx.drawText(mc.textRenderer, Text.literal(t).styled(st -> st.withBold(true)), x + (w - mc.textRenderer.getWidth(t) - 1) / 2, y + (h - 8) / 2 - 4, 0xFF1A1016, false);
-            String sub = ip();
-            ctx.drawText(mc.textRenderer, sub, x + (w - mc.textRenderer.getWidth(sub)) / 2, y + (h - 8) / 2 + 6, 0xB01A1016, false);
+            ctx.drawText(mc.textRenderer, Text.literal(t).styled(st -> st.withBold(true)), x + (w - mc.textRenderer.getWidth(t) - 1) / 2, y + (h - 8) / 2, 0xFF1A1016, false);
         }
         if (menu != null && menu.visible) {
             boolean hover = menu.isMouseOver(mx, my);
