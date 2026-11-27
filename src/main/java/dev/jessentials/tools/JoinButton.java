@@ -46,9 +46,9 @@ public class JoinButton extends Feature {
             join = null;
             if (isOn()) {
                 int bw = 240, bh = 28, minY = screen.height;
-                for (ButtonWidget b : Screens.getButtons(screen)) minY = Math.min(minY, b.getY());
+                for (var b : Screens.getButtons(screen)) minY = Math.min(minY, b.getY());
                 int y = minY - bh - 8;
-                if (y < 30) { int d = 30 - y; for (ButtonWidget b : Screens.getButtons(screen)) b.setY(b.getY() + d); y += d; }
+                if (y < 30) { int d = 30 - y; for (var b : Screens.getButtons(screen)) b.setY(b.getY() + d); y += d; }
                 join = ButtonWidget.builder(Text.literal(name() + " beitreten"), b -> connect(client, screen))
                     .dimensions(screen.width / 2 - bw / 2, y, bw, bh).build();
                 Screens.getButtons(screen).add(join);
