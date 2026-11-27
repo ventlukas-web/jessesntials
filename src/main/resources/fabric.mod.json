@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "jessentials",
+  "version": "${version}",
+  "name": "Jessentials",
+  "description": "Jessentials – die Essentials von JessiTTV für HugoSMP. Feature 1: Twitch-Chat ingame als eigenes HUD.",
+  "authors": [
+    "JessiTTV"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.jessentials.Jessentials"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "contributors": [
+    "6po"
+  ],
+  "contact": {
+    "homepage": "https://www.twitch.tv/jessittv"
+  }
+}
