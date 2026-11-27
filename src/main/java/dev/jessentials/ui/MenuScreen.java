@@ -43,13 +43,17 @@ public class MenuScreen extends JScreen {
         detW = width < 560 ? 150 : 176;
         gridX = 10 + sideW + 8;
         gridW = width - gridX - detW - 18;
+        if (gridW < 110) { detW = Math.max(120, width - gridX - 18 - 110); gridW = Math.max(60, width - gridX - detW - 18); }
 
         // Bereiche
         int y = top + 4;
+        int n = Category.values().length;
+        int avail = (bottom - 50) - y;                       // Platz bis zu den unteren Knoepfen
+        int step = Math.max(12, Math.min(21, avail / n)), bh = Math.max(10, step - 3);
         for (Category c : Category.values()) {
-            button(() -> c.label, () -> { cat = c; sel = null; cardPage = 0; setPage = 0; clearAndInit(); }, 14, y, sideW - 8, 18,
+            button(() -> c.label, () -> { cat = c; sel = null; cardPage = 0; setPage = 0; clearAndInit(); }, 14, y, sideW - 8, bh,
                 () -> cat == c ? ACCENT : GHOST);
-            y += 21;
+            y += step;
         }
         button("HUD verschieben", () -> Screens.open(HudEditorScreen::new), 14, bottom - 46, sideW - 8, 18, PLAIN);
         button("Fertig", this::close, 14, bottom - 24, sideW - 8, 18, ACCENT);
@@ -82,6 +86,8 @@ public class MenuScreen extends JScreen {
         if (pages > 1) {
             button("◀", () -> { cardPage = Math.max(0, cardPage - 1); clearAndInit(); }, gridX, bottom - 20, 24, 16, PLAIN);
             button("▶", () -> { cardPage++; clearAndInit(); }, gridX + 28, bottom - 20, 24, 16, PLAIN);
+            final int pg = cardPage + 1, all = pages;
+            button(() -> pg + "/" + all, () -> {}, gridX + 56, bottom - 20, 30, 16, () -> GHOST);
         }
 
         // Einstellungen des gewaehlten Features
@@ -134,9 +140,18 @@ public class MenuScreen extends JScreen {
         int cols = Math.max(1, (gridW + gap) / (cw + gap));
         cw = (gridW - (cols - 1) * gap) / cols;
         List<JessiTheme> all = JessiTheme.ALL;
-        for (int k = 0; k < all.size(); k++) {
+        int rowsFit = Math.max(1, (bottom - top - 24) / (ch + gap));
+        int per = cols * rowsFit, pages = Math.max(1, (all.size() + per - 1) / per);
+        cardPage = Math.max(0, Math.min(cardPage, pages - 1));
+        if (pages > 1) {
+            button("◀", () -> { cardPage = Math.max(0, cardPage - 1); clearAndInit(); }, gridX, bottom - 20, 24, 16, PLAIN);
+            button("▶", () -> { cardPage++; clearAndInit(); }, gridX + 28, bottom - 20, 24, 16, PLAIN);
+        }
+        for (int slot = 0; slot < per; slot++) {
+            int k = cardPage * per + slot;
+            if (k >= all.size()) break;
             JessiTheme t = all.get(k);
-            int cx = gridX + (k % cols) * (cw + gap), cy = top + 4 + (k / cols) * (ch + gap);
+            int cx = gridX + (slot % cols) * (cw + gap), cy = top + 4 + (slot / cols) * (ch + gap);
             cards.add(new int[]{cx, cy, cw, ch, k});
             ButtonWidget b = button(() -> "", () -> { JessiConfig c = JessiConfig.get(); c.theme = t.id(); c.save(); }, cx, cy, cw, ch, () -> GHOST);
             b.setMessage(Text.literal(t.name()));
@@ -170,7 +185,8 @@ public class MenuScreen extends JScreen {
         logo(ctx, 14, 14);
         String st = TwitchChat.state == TwitchChat.State.CONNECTED ? "LIVE" : null;
         if (st != null) dev.jessentials.core.Ui.chip(ctx, textRenderer, st, width - 52, 12, Gfx.LIVE);
-        ctx.drawText(textRenderer, "by JessiTTV · " + cat.label, 14 + textRenderer.getWidth("JESSENTIALS") + 10, 14, Gfx.MUTED, false);
+        int subX = 14 + textRenderer.getWidth("JESSENTIALS") + 10;
+        ctx.drawText(textRenderer, textRenderer.trimToWidth("by JessiTTV · " + cat.label, Math.max(0, width - 64 - subX)), subX, 14, Gfx.MUTED, false);
         Gfx.hgrad(ctx, 14, 25, width - 14, 26, Gfx.ACC1, Gfx.alpha(Gfx.ACC2, 0));
 
         if (cat == Category.THEMES) { drawThemes(ctx, mx, my); return; }
@@ -182,8 +198,11 @@ public class MenuScreen extends JScreen {
             ctx.fill(c[0], c[1], c[0] + c[2], c[1] + c[3], hover ? Gfx.TILE_HOVER : Gfx.TILE);
             Gfx.outline(ctx, c[0], c[1], c[2], c[3], isSel ? Gfx.ACC1 : Gfx.LINE);
             if (f.hasToggle() && f.isOn()) Gfx.vgrad(ctx, c[0], c[1] + 1, c[0] + 2, c[1] + c[3] - 1, Gfx.ACC1, Gfx.ACC2);
-            int tw = c[2] - (f.hasToggle() ? 40 : 12);
-            ctx.drawText(textRenderer, Text.literal(textRenderer.trimToWidth(f.name, tw)).styled(s -> s.withBold(true)), c[0] + 8, c[1] + 6, Gfx.TEXT, false);
+            int tw = c[2] - (f.hasToggle() ? 40 : 20);
+            String nm = f.name;
+            while (nm.length() > 1 && textRenderer.getWidth(Text.literal(nm).styled(s -> s.withBold(true))) > tw) nm = nm.substring(0, nm.length() - 1);
+            if (!nm.equals(f.name)) nm = nm.substring(0, Math.max(1, nm.length() - 1)) + "…";
+            ctx.drawText(textRenderer, Text.literal(nm).styled(s -> s.withBold(true)), c[0] + 8, c[1] + 6, Gfx.TEXT, false);
             ctx.drawText(textRenderer, textRenderer.trimToWidth(f.desc, tw), c[0] + 8, c[1] + 19, Gfx.MUTED, false);
             if (f.hasToggle()) Gfx.toggle(ctx, c[0] + c[2] - 24, c[1] + (c[3] - 8) / 2, f.isOn());
             else ctx.drawText(textRenderer, "›", c[0] + c[2] - 12, c[1] + 13, Gfx.ACC2, false);
@@ -193,7 +212,9 @@ public class MenuScreen extends JScreen {
         // Einstellungs-Spalte
         int dx = width - detW - 10;
         if (sel != null) {
-            ctx.drawText(textRenderer, Text.literal(textRenderer.trimToWidth(sel.name, detW - 16)).styled(s -> s.withBold(true)), dx + 8, top + 8, Gfx.ACC1, false);
+            String tn = sel.name;
+            while (tn.length() > 1 && textRenderer.getWidth(Text.literal(tn).styled(s -> s.withBold(true))) > detW - 16) tn = tn.substring(0, tn.length() - 1);
+            ctx.drawText(textRenderer, Text.literal(tn).styled(s -> s.withBold(true)), dx + 8, top + 8, Gfx.ACC1, false);
             List<OrderedText> lines = textRenderer.wrapLines(Text.literal(sel.desc), detW - 16);
             for (int i = 0; i < Math.min(2, lines.size()); i++) ctx.drawText(textRenderer, lines.get(i), dx + 8, top + 20 + i * 10, Gfx.MUTED, false);
             if (sel.settings().isEmpty()) ctx.drawText(textRenderer, "Keine Einstellungen.", dx + 8, top + 48, Gfx.MUTED, false);
@@ -227,7 +248,7 @@ public class MenuScreen extends JScreen {
             Gfx.hgrad(ctx, c[0] + 1, c[1] + c[3] - 5, c[0] + c[2] - 1, c[1] + c[3] - 1, t.acc1(), t.acc2());
             ctx.fill(c[0] + 7, c[1] + 7, c[0] + 15, c[1] + 15, t.acc1());
             ctx.fill(c[0] + 17, c[1] + 7, c[0] + 25, c[1] + 15, t.acc2());
-            ctx.drawText(textRenderer, t.name(), c[0] + 31, c[1] + 8, t.text(), false);
+            ctx.drawText(textRenderer, textRenderer.trimToWidth(t.name(), c[2] - 48), c[0] + 31, c[1] + 8, t.text(), false);
             if (on) ctx.drawText(textRenderer, "✔", c[0] + c[2] - 13, c[1] + 8, t.acc1(), false);
             Gfx.outline(ctx, c[0], c[1], c[2], c[3], on ? t.acc1() : (hover ? Gfx.lerp(t.acc1(), 0, 0.4f) : Gfx.LINE));
         }
