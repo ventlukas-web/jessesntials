@@ -3,7 +3,7 @@
   "id": "jessentials",
   "version": "${version}",
   "name": "Jessentials",
-  "description": "Jessentials – die Essentials von JessiTTV für HugoSMP. Feature 1: Twitch-Chat ingame als eigenes HUD.",
+  "description": "Jessentials – die Mod von JessiTTV für HugoSMP: Twitch-Chat, HUDs, Visuals, Tools, Auktion & Giveaway, Spotify. Kein Gambling.",
   "authors": [
     "JessiTTV"
   ],
@@ -24,5 +24,8 @@
   ],
   "contact": {
     "homepage": "https://www.twitch.tv/jessittv"
-  }
+  },
+  "mixins": [
+    "jessentials.mixins.json"
+  ]
 }

@@ -7,27 +7,27 @@ import net.minecraft.client.gui.DrawContext;
  * kantige Karten (kleiner Radius), Verlaufs-Leiste links, eckige Schalter.
  * Bewusst anders als Toasty/Floons (dort: Lila-Blau, voll rund, Wolken-Look).
  */
-final class Gfx {
+public final class Gfx {
     // Farben des aktiven Themes (werden pro Frame aus JessiTheme gesetzt)
-    static int ACC1 = 0xFFFF6FB5;
-    static int ACC2 = 0xFFFFB38A;
-    static int BG = 0x1A1016;               // RGB, Alpha kommt von der Einstellung
-    static int PANEL = 0xF21A1016;
-    static int TILE = 0xFF241A20;
-    static int TILE_HOVER = 0xFF30232B;
-    static int OFF = 0xFF3A2E35;
-    static final int LINE = 0x22FFFFFF;
-    static int TEXT = 0xFFFFF0F6;
-    static int MUTED = 0xFFB89AA8;
+    public static int ACC1 = 0xFFFF6FB5;
+    public static int ACC2 = 0xFFFFB38A;
+    public static int BG = 0x1A1016;               // RGB, Alpha kommt von der Einstellung
+    public static int PANEL = 0xF21A1016;
+    public static int TILE = 0xFF241A20;
+    public static int TILE_HOVER = 0xFF30232B;
+    public static int OFF = 0xFF3A2E35;
+    public static final int LINE = 0x22FFFFFF;
+    public static int TEXT = 0xFFFFF0F6;
+    public static int MUTED = 0xFFB89AA8;
     private static JessiTheme applied;
-    static final int LIVE = 0xFF3EE08F;
-    static final int WAIT = 0xFFFFC94D;
-    static final int BAD = 0xFFFF5A5A;
+    public static final int LIVE = 0xFF3EE08F;
+    public static final int WAIT = 0xFFFFC94D;
+    public static final int BAD = 0xFFFF5A5A;
 
     private Gfx() {}
 
     /** Aktives Theme uebernehmen (billig, nur bei Wechsel wird gerechnet). */
-    static void apply() {
+    public static void apply() {
         JessiTheme t = JessiTheme.current();
         if (t.equals(applied)) return;
         applied = t;
@@ -41,9 +41,9 @@ final class Gfx {
     }
 
     /** Kennung, damit gecachte Chat-Zeilen beim Theme-Wechsel neu gebaut werden. */
-    static int themeKey() { return applied == null ? 0 : applied.hashCode(); }
+    public static int themeKey() { return applied == null ? 0 : applied.hashCode(); }
 
-    static int lerp(int a, int b, float t) {
+    public static int lerp(int a, int b, float t) {
         t = Math.max(0f, Math.min(1f, t));
         int aa = a >>> 24, ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
         int ba = b >>> 24, br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
@@ -51,7 +51,7 @@ final class Gfx {
             | ((int) (ag + (bg - ag) * t) << 8) | (int) (ab + (bb - ab) * t);
     }
 
-    static int alpha(int col, int a) {
+    public static int alpha(int col, int a) {
         return (Math.max(0, Math.min(255, a)) << 24) | (col & 0xFFFFFF);
     }
 
@@ -61,7 +61,7 @@ final class Gfx {
     }
 
     /** Rechteck mit kleinem Radius, ohne Ueberlappung (gleichmaessige Transparenz). */
-    static void round(DrawContext c, int x, int y, int w, int h, int r, int col) {
+    public static void round(DrawContext c, int x, int y, int w, int h, int r, int col) {
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
         for (int i = 0; i < r; i++) {
             int in = inset(r, i);
@@ -72,17 +72,20 @@ final class Gfx {
     }
 
     /** Waagrechter Verlauf (Spalte fuer Spalte). */
-    static void hgrad(DrawContext c, int x1, int y1, int x2, int y2, int left, int right) {
+    public static void hgrad(DrawContext c, int x1, int y1, int x2, int y2, int left, int right) {
         int w = Math.max(1, x2 - x1);
-        for (int i = 0; i < w; i++) c.fill(x1 + i, y1, x1 + i + 1, y2, lerp(left, right, i / (float) (w - 1 == 0 ? 1 : w - 1)));
+        int step = Math.max(1, w / 48); // hoechstens ~48 Fuellungen pro Verlauf
+        for (int i = 0; i < w; i += step) {
+            c.fill(x1 + i, y1, x1 + Math.min(w, i + step), y2, lerp(left, right, w <= 1 ? 0 : i / (float) (w - 1)));
+        }
     }
 
     /** Senkrechter Verlauf. */
-    static void vgrad(DrawContext c, int x1, int y1, int x2, int y2, int top, int bottom) {
+    public static void vgrad(DrawContext c, int x1, int y1, int x2, int y2, int top, int bottom) {
         c.fillGradient(x1, y1, x2, y2, top, bottom);
     }
 
-    static void outline(DrawContext c, int x, int y, int w, int h, int col) {
+    public static void outline(DrawContext c, int x, int y, int w, int h, int col) {
         c.fill(x, y, x + w, y + 1, col);
         c.fill(x, y + h - 1, x + w, y + h, col);
         c.fill(x, y + 1, x + 1, y + h - 1, col);
@@ -90,7 +93,7 @@ final class Gfx {
     }
 
     /** Eckiger Schalter im Sunset-Look (16 x 8). */
-    static void toggle(DrawContext c, int x, int y, boolean on) {
+    public static void toggle(DrawContext c, int x, int y, boolean on) {
         if (on) {
             hgrad(c, x, y, x + 16, y + 8, ACC1, ACC2);
             c.fill(x + 9, y + 1, x + 15, y + 7, TEXT);

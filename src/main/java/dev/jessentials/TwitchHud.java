@@ -33,7 +33,7 @@ public final class TwitchHud {
     public static void render(DrawContext ctx, RenderTickCounter tick) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.options.hudHidden) return;
-        if (mc.currentScreen instanceof SettingsScreen) return; // dort zeichnet der Screen selbst (mit Vorschau)
+        if (mc.currentScreen instanceof dev.jessentials.ui.HudEditorScreen) return; // der Editor zeichnet selbst (mit Vorschau)
         JessiConfig cfg = JessiConfig.get();
         if (!cfg.enabled || Jessentials.hidden) return;
         draw(ctx, mc.currentScreen instanceof ChatScreen, false);

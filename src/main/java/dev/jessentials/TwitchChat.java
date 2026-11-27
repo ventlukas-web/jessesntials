@@ -73,7 +73,11 @@ public final class TwitchChat {
         MSGS.clear();
     }
 
+    /** Andere Features (z. B. Giveaway) bekommen jede neue Chat-Nachricht. */
+    public static final java.util.List<java.util.function.Consumer<Msg>> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private static synchronized void add(Msg m) {
+        if (m.kind == Kind.CHAT || m.kind == Kind.ACTION) for (var l : LISTENERS) { try { l.accept(m); } catch (Throwable ignored) {} }
         MSGS.add(m);
         while (MSGS.size() > MAX_MSGS) MSGS.remove(0);
         if (JessiConfig.get().mirrorToChat && m.kind != Kind.SYSTEM) {

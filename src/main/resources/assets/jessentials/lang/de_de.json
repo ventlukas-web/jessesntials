@@ -1,5 +1,8 @@
 {
   "key.category.jessentials.main": "Jessentials",
-  "key.jessentials.settings": "Twitch-Chat Einstellungen",
-  "key.jessentials.toggle": "Twitch-Chat ein-/ausblenden"
+  "key.jessentials.menu": "Jessentials-Menü",
+  "key.jessentials.toggle": "Twitch-Chat ein-/ausblenden",
+  "key.jessentials.hud": "HUDs verschieben",
+  "key.jessentials.fullbright": "Fullbright an/aus",
+  "key.jessentials.shot": "Screenshot ohne HUD"
 }

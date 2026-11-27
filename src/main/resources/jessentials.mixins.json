@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.jessentials.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["OptionValueAccess", "NoFogMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
