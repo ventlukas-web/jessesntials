@@ -10,11 +10,10 @@ import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Jessentials-Trailer (32 s) zu eigener Phonk-Musik (140 BPM): Intro mit Logo-Aufbau, Drop mit Feature-Folien im Takt,
- * Break "HugoSMP", zweiter Drop mit Logo, Ende. Klick oder ESC = ueberspringen.
+ * Break "HugoSMP", zweiter Drop mit Logo, Ende. Knopf "Ueberspringen" oder ESC.
  */
 public class TrailerScreen extends JScreen {
     private static final float BEAT = 60f / 140f, BAR = BEAT * 4, LEN = 32.3f;
@@ -31,7 +30,6 @@ public class TrailerScreen extends JScreen {
 
     private static SoundInstance music;
     private long start = -1;
-    private boolean wasDown = true;
 
     private static final class Music extends AbstractSoundInstance {
         Music() {
@@ -47,6 +45,9 @@ public class TrailerScreen extends JScreen {
 
     @Override
     protected void build() {
+        // Ueberspringen-Knopf unten rechts im Kino-Balken
+        int cb = Math.max(10, height / 12), bh = Math.min(18, cb - 4);
+        button("Überspringen ›", this::close, width - 98, height - cb + (cb - bh) / 2, 90, bh, PLAIN);
         if (start < 0) {
             start = System.currentTimeMillis();
             try {
@@ -121,15 +122,12 @@ public class TrailerScreen extends JScreen {
         // Ende: ausblenden
         if (t > LEN - 1.2f) ctx.fill(0, 0, w, h, Gfx.alpha(0xFF000000, (int) (255 * Math.min(1, (t - (LEN - 1.2f)) / 1.2f))));
 
+        // Ueberspringen-Knopf (und ESC)
+        for (Btn b : btns) drawBtn(ctx, b, mx, my);
         if (t < 6) {
-            String skip = "Klick / ESC = überspringen";
-            ctx.drawText(tr, skip, w - tr.getWidth(skip) - 8, h - cb + (cb - 8) / 2, 0x80FFFFFF, false);
+            String hint = "ESC";
+            ctx.drawText(tr, hint, w - 98 - tr.getWidth(hint) - 8, h - cb + (cb - 8) / 2, 0x60FFFFFF, false);
         }
-        // Klick = ueberspringen
-        long win = MinecraftClient.getInstance().getWindow().getHandle();
-        boolean down = GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-        if (down && !wasDown && t > 0.5f) close();
-        wasDown = down;
     }
 
     /** Text gross, mittig, mit Verlauf. */

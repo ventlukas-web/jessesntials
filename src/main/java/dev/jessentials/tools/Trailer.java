@@ -11,19 +11,19 @@ import net.minecraft.client.gui.screen.TitleScreen;
 /** Trailer mit eigener Phonk-Musik: einmal beim ersten Start, danach per Knopf oder /jessi trailer. */
 public class Trailer extends Feature {
     public Trailer() {
-        super("trailer", "Trailer", "Jessentials-Trailer mit Phonk-Musik · /jessi trailer", Category.SERVER, true);
-        action("Trailer abspielen", () -> Screens.open(TrailerScreen::new));
+        super("trailer", "Trailer beim Start", "An = Trailer beim Spielstart (einmalig oder immer). Aus = nie automatisch.", Category.SERVER, true);
+        action("Trailer jetzt abspielen", () -> Screens.open(TrailerScreen::new));
         bool("everyStart", "Bei jedem Spielstart", false);
     }
 
-    @Override public boolean hasToggle() { return false; }
+    @Override public boolean listed() { return false; }
 
     private static boolean shownThisRun;
 
     @Override
     public void init() {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
-            if (!(screen instanceof TitleScreen) || shownThisRun) return;
+            if (!(screen instanceof TitleScreen) || shownThisRun || !isOn()) return;
             boolean first = !Store.bool(id, "played", false);
             if (!first && !b("everyStart", false)) return;
             shownThisRun = true;
