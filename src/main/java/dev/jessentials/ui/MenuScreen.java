@@ -48,13 +48,14 @@ public class MenuScreen extends JScreen {
         // Bereiche
         int y = top + 4;
         int n = Category.values().length;
-        int avail = (bottom - 50) - y;                       // Platz bis zu den unteren Knoepfen
+        int avail = (bottom - 72) - y;                       // Platz bis zu den unteren Knoepfen
         int step = Math.max(12, Math.min(21, avail / n)), bh = Math.max(10, step - 3);
         for (Category c : Category.values()) {
             button(() -> c.label, () -> { cat = c; sel = null; cardPage = 0; setPage = 0; clearAndInit(); }, 14, y, sideW - 8, bh,
                 () -> cat == c ? ACCENT : GHOST);
             y += step;
         }
+        button("Tasten", () -> Screens.open(KeysScreen::new), 14, bottom - 68, sideW - 8, 18, PLAIN);
         button("HUD-Editor", () -> Screens.open(HudEditorScreen::new), 14, bottom - 46, sideW - 8, 18, PLAIN);
         button("Fertig", this::close, 14, bottom - 24, sideW - 8, 18, ACCENT);
 

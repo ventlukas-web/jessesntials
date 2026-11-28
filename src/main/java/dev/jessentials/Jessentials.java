@@ -153,6 +153,7 @@ public class Jessentials implements ClientModInitializer {
             }
             while (shotKey.wasPressed()) Screenshot.take(true);
             Screens.tick(mc);
+            dev.jessentials.core.FeatureKeys.tick(mc);
             Features.tick(mc);
         });
 
