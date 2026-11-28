@@ -34,6 +34,7 @@ final class Commands {
     private static int ok(String msg) { if (msg != null) Chat.info(msg); return 1; }
 
     static void register(CommandDispatcher<FabricClientCommandSource> d) {
+        dev.jessentials.tools.JessiAI.register(d);
         d.register(literal("jessi")
             .executes(c -> { Screens.open(MenuScreen::new); return 1; })
             .then(literal("hud").executes(c -> { Screens.open(HudEditorScreen::new); return 1; }))
