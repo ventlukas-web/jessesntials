@@ -27,7 +27,7 @@ public class Watermark extends HudFeature {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) ->
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> {
                 if (!isOn() || !b("menus", true)) return;
-                if (s instanceof dev.jessentials.ui.MenuScreen || s instanceof dev.jessentials.ui.HudEditorScreen) return;
+                if (s instanceof dev.jessentials.ui.JScreen) return; // eigene Screens haben schon das Logo
                 TextRenderer tr = client.textRenderer;
                 String t = "JESSENTIALS";
                 int x = s.width - tr.getWidth(t) - 6;

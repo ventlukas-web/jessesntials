@@ -185,7 +185,7 @@ public class MenuScreen extends JScreen {
         logo(ctx, 14, 14);
         String st = TwitchChat.state == TwitchChat.State.CONNECTED ? "LIVE" : null;
         if (st != null) dev.jessentials.core.Ui.chip(ctx, textRenderer, st, width - 52, 12, Gfx.LIVE);
-        int subX = 14 + textRenderer.getWidth("JESSENTIALS") + 10;
+        int subX = 14 + logoW() + 8;
         ctx.drawText(textRenderer, textRenderer.trimToWidth("by JessiTTV · " + cat.label, Math.max(0, width - 64 - subX)), subX, 14, Gfx.MUTED, false);
         Gfx.hgrad(ctx, 14, 25, width - 14, 26, Gfx.ACC1, Gfx.alpha(Gfx.ACC2, 0));
 

@@ -73,7 +73,7 @@ public class CalculatorScreen extends JScreen {
     @Override
     protected void foreground(DrawContext ctx, int mx, int my, float delta) {
         logo(ctx, px + 14, py + 8);
-        ctx.drawText(textRenderer, "Rechner", px + 14 + textRenderer.getWidth("JESSENTIALS") + 10, py + 8, Gfx.MUTED, false);
+        ctx.drawText(textRenderer, "Rechner", px + 14 + logoW() + 8, py + 8, Gfx.MUTED, false);
         int hx = px + pw - 150;
         double v = Calc.eval(expr);
         String res = expr.isBlank() ? "" : (Double.isNaN(v) ? "…" : "= " + Calc.fmt(v));

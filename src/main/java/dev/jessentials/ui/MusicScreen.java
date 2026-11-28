@@ -70,7 +70,7 @@ public class MusicScreen extends JScreen {
     @Override
     protected void foreground(DrawContext ctx, int mx, int my, float delta) {
         logo(ctx, 14, 12);
-        ctx.drawText(textRenderer, "Spotify", 14 + textRenderer.getWidth("JESSENTIALS") + 10, 12, Gfx.MUTED, false);
+        ctx.drawText(textRenderer, "Spotify", 14 + logoW() + 8, 12, Gfx.MUTED, false);
         int colW = (width - 40) / 2;
         ctx.drawText(textRenderer, "— PLAYLISTS", 14, 28, Gfx.MUTED, false);
         ctx.drawText(textRenderer, "— LIEDER", 26 + colW, 28, Gfx.MUTED, false);

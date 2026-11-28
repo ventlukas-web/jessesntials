@@ -44,6 +44,7 @@ public class SchematicScreen extends JScreen {
     private int sortedLayer = Integer.MIN_VALUE;
 
     private boolean wasDown, dragging;
+    private int barTop;
     private double lastMx, lastMy;
 
     public SchematicScreen(Screen parent) { super("Schematic-Vorschau", parent); }
@@ -59,7 +60,7 @@ public class SchematicScreen extends JScreen {
                 s.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".litematic")).sorted().forEach(files::add);
             }
         } catch (Exception ignored) {}
-        int rows = Math.max(1, (height - 90) / 20);
+        int rows = Math.max(1, (height - 36 - 56) / 20);
         scroll = Math.max(0, Math.min(scroll, Math.max(0, files.size() - rows)));
         int y = 36;
         for (int i = scroll; i < Math.min(files.size(), scroll + rows); i++) {
@@ -76,15 +77,33 @@ public class SchematicScreen extends JScreen {
             try { net.minecraft.util.Util.getOperatingSystem().open(dir().toFile()); } catch (Throwable ignored) {}
         }, 10, height - 30, LIST_W, 18, PLAIN);
 
-        int bx = LIST_W + 20, by = height - 28;
-        button("−", () -> zoom = Math.max(0.2f, zoom / 1.25f), bx, by, 20, 18, PLAIN);
-        button("+", () -> zoom = Math.min(12f, zoom * 1.25f), bx + 22, by, 20, 18, PLAIN);
-        button("Ebene −", () -> stepLayer(-1), bx + 50, by, 52, 18, PLAIN);
-        button("Ebene +", () -> stepLayer(1), bx + 104, by, 52, 18, PLAIN);
-        button(() -> layer < 0 ? "Alle Ebenen" : "Ebene " + (layer + 1), () -> layer = -1, bx + 158, by, 70, 18, () -> layer < 0 ? GHOST : ACCENT);
-        button(() -> showMats ? "Materialien ✓" : "Materialien", () -> showMats = !showMats, bx + 232, by, 76, 18, () -> showMats ? ACCENT : PLAIN);
-        button("Neu laden", () -> { if (selected != null) load(selected); clearAndInit(); }, width - 140, by, 64, 18, PLAIN);
-        button("Fertig", this::close, width - 72, by, 62, 18, ACCENT);
+        // Untere Leiste als Fluss-Layout: passt nicht alles in eine Zeile, geht es in eine zweite – nichts ueberlappt
+        record B(java.util.function.Supplier<String> label, Runnable act, int w, java.util.function.Supplier<Integer> style) {}
+        List<B> bar = new ArrayList<>();
+        bar.add(new B(() -> "−", () -> zoom = Math.max(0.2f, zoom / 1.25f), 20, () -> PLAIN));
+        bar.add(new B(() -> "+", () -> zoom = Math.min(12f, zoom * 1.25f), 20, () -> PLAIN));
+        bar.add(new B(() -> "Ebene −", () -> stepLayer(-1), 52, () -> PLAIN));
+        bar.add(new B(() -> "Ebene +", () -> stepLayer(1), 52, () -> PLAIN));
+        bar.add(new B(() -> layer < 0 ? "Alle Ebenen" : "Ebene " + (layer + 1), () -> layer = -1, 74, () -> layer < 0 ? GHOST : ACCENT));
+        bar.add(new B(() -> showMats ? "Materialien ✓" : "Materialien", () -> showMats = !showMats, 80, () -> showMats ? ACCENT : PLAIN));
+        bar.add(new B(() -> "Neu laden", () -> { if (selected != null) load(selected); clearAndInit(); }, 64, () -> PLAIN));
+        bar.add(new B(() -> "Fertig", this::close, 62, () -> ACCENT));
+        int left = LIST_W + 20, right = width - 12, gap = 4;
+        List<List<B>> rowsList = new ArrayList<>();
+        List<B> cur = new ArrayList<>();
+        int used = 0;
+        for (B x : bar) {
+            if (!cur.isEmpty() && left + used + x.w() > right) { rowsList.add(cur); cur = new ArrayList<>(); used = 0; }
+            cur.add(x); used += x.w() + gap;
+        }
+        rowsList.add(cur);
+        barTop = height - 10 - rowsList.size() * 22;
+        int ry = barTop + 2;
+        for (List<B> r : rowsList) {
+            int x = left;
+            for (B b0 : r) { button(b0.label(), b0.act(), x, ry, b0.w(), 18, b0.style()); x += b0.w() + gap; }
+            ry += 22;
+        }
         if (schem != null) prepare();
     }
 
@@ -164,18 +183,18 @@ public class SchematicScreen extends JScreen {
     @Override
     protected void background(DrawContext ctx, int mx, int my) {
         panel(ctx, 4, 4, width - 8, height - 8);
-        ctx.fill(LIST_W + 16, 32, width - 12, height - 34, 0x30000000);
+        ctx.fill(LIST_W + 16, 32, width - 12, barTop - 2, 0x30000000);
     }
 
     @Override
     protected void foreground(DrawContext ctx, int mx, int my, float delta) {
         logo(ctx, 12, 12);
-        ctx.drawText(textRenderer, "Schematic-Vorschau", 12 + textRenderer.getWidth("JESSENTIALS") + 10, 12, Gfx.MUTED, false);
+        ctx.drawText(textRenderer, "Schematic-Vorschau", 12 + logoW() + 8, 12, Gfx.MUTED, false);
         if (files.isEmpty()) {
             ctx.drawText(textRenderer, "Keine .litematic im", 12, 40, Gfx.MUTED, false);
             ctx.drawText(textRenderer, "schematics-Ordner.", 12, 52, Gfx.MUTED, false);
         }
-        int vx = LIST_W + 16, vy = 32, vw = width - 12 - vx, vh = height - 34 - vy;
+        int vx = LIST_W + 16, vy = 32, vw = width - 12 - vx, vh = barTop - 2 - vy;
         handleDrag(mx, my, vx, vy, vw, vh);
         if (error != null) { ctx.drawTextWithShadow(textRenderer, error, vx + 10, vy + 10, Gfx.BAD); return; }
         if (schem == null) {
@@ -187,16 +206,17 @@ public class SchematicScreen extends JScreen {
         float cy = (float) Math.cos(yaw), syw = (float) Math.sin(yaw), cp = (float) Math.cos(pitch), sp = (float) Math.sin(pitch);
         float hx = schem.sx / 2f, hy = schem.sy / 2f, hz = schem.sz / 2f;
         float scale = zoom * 3f;
-        int s = Math.max(1, Math.round(scale)), cxs = vx + vw / 2, cys = vy + vh / 2;
+        int matW = showMats ? 156 : 0;
+        int s = Math.max(1, Math.round(scale)), cxs = vx + (vw - matW) / 2, cys = vy + vh / 2;
         int step = order.length > 60000 ? 3 : order.length > 30000 ? 2 : 1;
-        ctx.enableScissor(vx, vy, vx + vw, vy + vh);
+        ctx.enableScissor(vx, vy, vx + vw - matW, vy + vh);
         for (int n = 0; n < order.length; n += step) {
             int k = order[n], i = visible[k];
             float x = schem.x[i] + 0.5f - hx, y = schem.y[i] + 0.5f - hy, z = schem.z[i] + 0.5f - hz;
             float x1 = x * cy - z * syw, z1 = x * syw + z * cy;
             float y2 = y * cp - z1 * sp;
             int px = cxs + Math.round(x1 * scale) - s / 2, py = cys - Math.round(y2 * scale) - s / 2;
-            if (px + s < vx || py + s < vy || px > vx + vw || py > vy + vh) continue;
+            if (px + s < vx || py + s < vy || px > vx + vw - matW || py > vy + vh) continue;
             int c = color[k];
             ctx.fill(px, py, px + s, py + s, c);
             if (s >= 4) {
@@ -207,15 +227,15 @@ public class SchematicScreen extends JScreen {
         ctx.disableScissor();
 
         String info = schem.name + "  ·  " + schem.sx + "×" + schem.sy + "×" + schem.sz + "  ·  " + schem.count + " Blöcke";
-        ctx.drawTextWithShadow(textRenderer, info, vx + 6, vy + 6, Gfx.TEXT);
+        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(info, vw - matW - 12), vx + 6, vy + 6, Gfx.TEXT);
         ctx.drawText(textRenderer, "Ziehen = drehen", vx + 6, vy + 18, Gfx.MUTED, false);
-        if (showMats) materials(ctx, vx + vw - 150, vy + 6);
+        if (showMats) materials(ctx, vx + vw - 150, vy + 6, vh - 12);
     }
 
-    private void materials(DrawContext ctx, int x, int y) {
+    private void materials(DrawContext ctx, int x, int y, int maxH) {
         List<Map.Entry<String, Integer>> l = new ArrayList<>(schem.materials.entrySet());
         l.sort((a, b) -> b.getValue() - a.getValue());
-        int n = Math.min(14, l.size());
+        int n = Math.max(1, Math.min(Math.min(30, l.size()), (maxH - 18) / 11));
         Gfx.round(ctx, x - 4, y - 4, 148, n * 11 + 18, 2, Gfx.alpha(0xFF000000 | Gfx.BG, 0xE0));
         ctx.drawText(textRenderer, "— MATERIALIEN", x, y, Gfx.MUTED, false);
         for (int i = 0; i < n; i++) {

@@ -115,6 +115,11 @@ public abstract class JScreen extends Screen {
         Gfx.vgrad(ctx, x, y + 1, x + 3, y + h - 1, Gfx.ACC1, Gfx.ACC2);
     }
 
+    /** Breite des fetten Logos (fett ist breiter als normaler Text). */
+    protected int logoW() {
+        return textRenderer.getWidth(Text.literal("JESSENTIALS").styled(s -> s.withBold(true)));
+    }
+
     /** Logo "JESSENTIALS" (JESS in Theme-Farbe). */
     protected void logo(DrawContext ctx, int x, int y) {
         ctx.drawTextWithShadow(textRenderer, Text.literal("JESS").styled(s -> s.withColor(Gfx.ACC1 & 0xFFFFFF).withBold(true))
