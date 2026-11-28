@@ -51,6 +51,8 @@ public class JoinButton extends Feature {
             menu = ButtonWidget.builder(Text.literal("Jessentials"), b -> client.setScreen(new MenuScreen(screen)))
                 .dimensions(screen.width - 96, menuY, 88, 20).build();
             Screens.getButtons(screen).add(menu);
+            // Vor jedem Bild pruefen: Launcher/Mods verschieben die Knoepfe manchmal erst nach dem Aufbau
+            ScreenEvents.beforeRender(screen).register((s, ctx, mx, my, d) -> keepFree(s));
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, d) -> paint(ctx, client, mx, my));
         });
     }
@@ -59,9 +61,11 @@ public class JoinButton extends Feature {
         return w.getMessage().getContent() instanceof net.minecraft.text.TranslatableTextContent t && t.getKey().equals(key);
     }
 
-    private static boolean overlaps(Screen screen, int x, int y, int w, int h) {
+    private static boolean overlaps(Screen screen, int x, int y, int w, int h) { return overlaps(screen, x, y, w, h, null); }
+
+    private static boolean overlaps(Screen screen, int x, int y, int w, int h, Object ignore) {
         for (var b : Screens.getButtons(screen)) {
-            if (!b.visible) continue;
+            if (!b.visible || b == ignore) continue;
             if (x < b.getX() + b.getWidth() && x + w > b.getX() && y < b.getY() + b.getHeight() && y + h > b.getY()) return true;
         }
         return false;
@@ -83,6 +87,22 @@ public class JoinButton extends Feature {
         if (y < 4) return; // kein freier Platz: lieber kein Knopf als etwas verdecken
         join = ButtonWidget.builder(Text.literal(name() + " beitreten"), b -> connect(client, screen)).dimensions(x, y, bw, bh).build();
         Screens.getButtons(screen).add(join);
+    }
+
+    /**
+     * Beitreten-Button darf nie etwas ueberdecken: liegt er auf einem anderen Knopf, rueckt er nach oben;
+     * gibt es keinen Platz, wird er ausgeblendet (und faengt dann auch keine Klicks ab).
+     */
+    private void keepFree(Screen screen) {
+        if (join == null) return;
+        int x = join.getX(), w = join.getWidth(), h = join.getHeight();
+        if (!overlaps(screen, x, join.getY(), w, h, join)) { if (!join.visible) { join.visible = true; join.active = true; } return; }
+        int top = screen.height;
+        for (var b : Screens.getButtons(screen)) if (b != join && b != menu && b.visible && b.getX() < x + w && b.getX() + b.getWidth() > x) top = Math.min(top, b.getY());
+        int y = Math.min(join.getY(), top - h - 4);
+        while (y >= 4 && overlaps(screen, x, y, w, h, join)) y -= 4;
+        if (y >= 4) { join.setY(y); join.visible = true; join.active = true; }
+        else { join.visible = false; join.active = false; }
     }
 
     /** Die beiden Knoepfe im Jessi-Design ueber die Vanilla-Optik zeichnen. */

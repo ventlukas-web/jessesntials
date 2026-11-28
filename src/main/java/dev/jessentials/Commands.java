@@ -37,6 +37,7 @@ final class Commands {
         d.register(literal("jessi")
             .executes(c -> { Screens.open(MenuScreen::new); return 1; })
             .then(literal("hud").executes(c -> { Screens.open(HudEditorScreen::new); return 1; }))
+            .then(literal("trailer").executes(c -> { Screens.open(dev.jessentials.ui.TrailerScreen::new); return 1; }))
             .then(literal("tasten").executes(c -> { Screens.open(dev.jessentials.ui.KeysScreen::new); return 1; }))
             .then(literal("lag").executes(c -> { LagAnalysis.report(); return 1; }))
             .then(literal("update").executes(c -> { JessiUpdater.checkNow(); return ok("Suche nach Updates … Status im Menü (J)."); }))
