@@ -73,7 +73,7 @@ public class JessiConfig {
 
     private void sanitize() {
         // Jessis Twitch-Kanal heisst ichbinesjessi; fruehere Standardwerte werden umgestellt
-        if (channel == null || channel.equalsIgnoreCase("jessittv") || channel.equalsIgnoreCase("ichbinesjessi")) channel = "ichbinesjessi";
+        if (channel == null || channel.equalsIgnoreCase("jessittv") || channel.equalsIgnoreCase("ichbinsjessi")) channel = "ichbinesjessi";
         if (theme == null || theme.isEmpty()) theme = "jessi";
         if (customAcc1 == null) customAcc1 = "#FF6FB5";
         if (customAcc2 == null) customAcc2 = "#FFB38A";
