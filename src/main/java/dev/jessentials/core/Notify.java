@@ -37,6 +37,9 @@ public final class Notify {
             float ease = 1f - (1f - in) * (1f - in);
             int w = Math.max(tr.getWidth(c.title) , tr.getWidth(c.text)) + 18;
             int h = 26;
+            int sh = ctx.getScaledWindowHeight();
+            while (y + h < sh - 4 && !Layout.free(sw - 6 - w, y, w, h)) y += 4;   // belegten HUDs ausweichen
+            Layout.occupied().add(new float[]{sw - 6 - w, y, w, h});
             int x = (int) (sw - 6 - w + (1f - ease) * (w + 10));
             int a = (int) (255 * Math.max(0, Math.min(1, out)));
             if (a < 10) continue;

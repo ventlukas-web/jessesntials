@@ -68,12 +68,26 @@ public final class Features {
                 Profiler.end(f.id, t0);
             }
         }
-        for (HudFeature h : HUDS) {
-            if (h.ownPass() && !preview) continue;
+        int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+        float sc = HudFeature.scale();
+        // Verschobene HUDs zuerst (Vorrang), dann die mit Standard-Position
+        List<HudFeature> order = new ArrayList<>();
+        for (HudFeature h : HUDS) if (h.moved()) order.add(h);
+        for (HudFeature h : HUDS) if (!h.moved()) order.add(h);
+        for (HudFeature h : order) {
             h.drawn = false;
             if (!h.isOn()) continue;
+            if (h.ownPass() && !preview) continue;
             long t0 = Profiler.begin();
-            try { h.render(ctx, mc, preview); } catch (Throwable ignored) {}
+            try {
+                int[] sz = h.measure(mc, preview);
+                if (sz != null) {
+                    float w = sz[0] * sc, hh = sz[1] * sc;
+                    float[] p = h.desired(sw, sh, w, hh);
+                    float[] r = Layout.resolveFor(h, p[0], p[1], w, hh, sw, sh);
+                    h.drawAt(ctx, mc, r[0], r[1], preview);
+                }
+            } catch (Throwable ignored) {}
             Profiler.end(h.id, t0);
         }
     }

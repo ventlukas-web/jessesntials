@@ -24,6 +24,10 @@ public final class TwitchHud {
 
     /** Zuletzt gezeichnete Flaeche (Bildschirm-Koordinaten) fuers Verschieben. */
     public static float bx, by, bw, bh;
+    private static long drawnAt;
+
+    /** Wurde das Chat-HUD gerade gezeichnet? (fuer das Ausweichen anderer HUDs) */
+    public static boolean visibleRecently() { return System.currentTimeMillis() - drawnAt < 300; }
 
     private record Line(OrderedText text, int alpha, TwitchChat.Msg msg, boolean first) {}
 
@@ -33,7 +37,7 @@ public final class TwitchHud {
     public static void render(DrawContext ctx, RenderTickCounter tick) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.options.hudHidden) return;
-        if (mc.currentScreen instanceof dev.jessentials.ui.HudEditorScreen) return; // der Editor zeichnet selbst (mit Vorschau)
+        if (mc.currentScreen instanceof dev.jessentials.ui.JScreen) return; // in Jessentials-Screens nicht durchscheinen (Editor zeichnet selbst)
         JessiConfig cfg = JessiConfig.get();
         if (!cfg.enabled || Jessentials.hidden) return;
         draw(ctx, mc.currentScreen instanceof ChatScreen, false);
@@ -90,7 +94,7 @@ public final class TwitchHud {
 
         float px = Math.max(0, Math.min(sw - w * s, cfg.x * sw));
         float py = Math.max(0, Math.min(sh - h * s, cfg.y * sh));
-        bx = px; by = py; bw = w * s; bh = h * s;
+        bx = px; by = py; bw = w * s; bh = h * s; drawnAt = System.currentTimeMillis();
 
         int bgA = Math.round(cfg.bgOpacity * 2.55f);
         var mat = ctx.getMatrices();
@@ -121,10 +125,15 @@ public final class TwitchHud {
         ctx.fill(cx, 2, cx + cw, 11, Gfx.alpha(chipCol, 0x40));
         ctx.fill(cx, 2, cx + 1, 11, chipCol);
         ctx.drawText(tr, chip, cx + 4, 3, chipCol, false);
-        ctx.drawTextWithShadow(tr, Text.literal(JessiConfig.normalizeChannel(cfg.channel)).styled(st -> st.withBold(true)),
-            cx + cw + 5, 3, Gfx.TEXT);
         String brand = "JESSENTIALS";
-        ctx.drawText(tr, brand, w - PAD - tr.getWidth(brand), 3, Gfx.alpha(Gfx.ACC2, 0x90), false);
+        int brandW = tr.getWidth(brand);
+        int chanX = cx + cw + 5, chanMax = w - PAD - brandW - 6 - chanX;
+        boolean showBrand = chanMax >= 30;
+        if (!showBrand) chanMax = w - PAD - chanX;
+        String chan = JessiConfig.normalizeChannel(cfg.channel);
+        while (chan.length() > 1 && tr.getWidth(Text.literal(chan).styled(st -> st.withBold(true))) > chanMax) chan = chan.substring(0, chan.length() - 1);
+        ctx.drawTextWithShadow(tr, Text.literal(chan).styled(st -> st.withBold(true)), chanX, 3, Gfx.TEXT);
+        if (showBrand) ctx.drawText(tr, brand, w - PAD - brandW, 3, Gfx.alpha(Gfx.ACC2, 0x90), false);
 
         // Nachrichten
         int y = HEADER_H + 3;

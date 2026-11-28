@@ -10,7 +10,7 @@ import java.util.List;
 /** Spotify-Fenster: links Playlists, rechts Lieder, unten Steuerung. Klick auf ein Lied spielt die Playlist ab dort. */
 public class MusicScreen extends JScreen {
     private static int plScroll, trScroll;
-    private int rows;
+    private int rows, listBottom;
     private long lastSeen = -1;
 
     public MusicScreen(Screen parent) { super("Spotify", parent); }
@@ -18,7 +18,35 @@ public class MusicScreen extends JScreen {
     @Override
     protected void build() {
         if (Spotify.connected() && Spotify.playlists.isEmpty()) Spotify.loadPlaylists();
-        rows = Math.max(3, (height - 96) / 18);
+        // Untere Leiste zuerst planen (Fluss-Layout mit Umbruch), damit die Listen darueber enden
+        record B(java.util.function.Supplier<String> label, Runnable act, int w, java.util.function.Supplier<Integer> style) {}
+        java.util.List<B> bar = new java.util.ArrayList<>();
+        if (!Spotify.connected()) bar.add(new B(() -> "Mit Spotify verbinden", Spotify::login, 130, () -> ACCENT));
+        else bar.add(new B(() -> "Neu laden", () -> { Spotify.loadPlaylists(); if (Spotify.openPlaylist != null) Spotify.openPlaylist(Spotify.openPlaylist); }, 70, () -> PLAIN));
+        bar.add(new B(() -> "⏮", Spotify::previous, 30, () -> PLAIN));
+        bar.add(new B(() -> Spotify.playing ? "❚❚" : "▶", Spotify::toggle, 30, () -> ACCENT));
+        bar.add(new B(() -> "⏭", Spotify::next, 30, () -> PLAIN));
+        bar.add(new B(() -> "Leiser", () -> Spotify.volume(-10), 44, () -> PLAIN));
+        bar.add(new B(() -> "Lauter", () -> Spotify.volume(10), 44, () -> PLAIN));
+        bar.add(new B(() -> "Fertig", this::close, 62, () -> ACCENT));
+        int left = 14, right = width - 14, gap = 4;
+        java.util.List<java.util.List<B>> lines = new java.util.ArrayList<>();
+        java.util.List<B> cur = new java.util.ArrayList<>();
+        int used = 0;
+        for (B x : bar) {
+            if (!cur.isEmpty() && left + used + x.w() > right) { lines.add(cur); cur = new java.util.ArrayList<>(); used = 0; }
+            cur.add(x); used += x.w() + gap;
+        }
+        lines.add(cur);
+        int barTop = height - 10 - lines.size() * 24;
+        int ly = barTop + 2;
+        for (java.util.List<B> r : lines) {
+            int x = left;
+            for (B b0 : r) { button(b0.label(), b0.act(), x, ly, b0.w(), 20, b0.style()); x += b0.w() + gap; }
+            ly += 24;
+        }
+        listBottom = barTop - 24;
+        rows = Math.max(3, (listBottom - 40) / 18);
         int colW = (width - 40) / 2;
         int x1 = 14, x2 = 14 + colW + 12, y0 = 40;
         List<Spotify.Playlist> pls = Spotify.playlists;
@@ -36,24 +64,14 @@ public class MusicScreen extends JScreen {
             button(() -> (idx + 1) + ". " + t.name() + " – " + t.artist(), () -> Spotify.play(Spotify.openPlaylist, idx), x2, y0 + (i - trScroll) * 18, colW, 16,
                 () -> t.name().equals(Spotify.nowTitle) ? ACCENT : PLAIN);
         }
-        int by = height - 30;
         if (pls.size() > rows) {
-            button("▲", () -> { plScroll = Math.max(0, plScroll - rows); clearAndInit(); }, x1, by - 22, 40, 16, PLAIN);
-            button("▼", () -> { plScroll += rows; clearAndInit(); }, x1 + 44, by - 22, 40, 16, PLAIN);
+            button("▲", () -> { plScroll = Math.max(0, plScroll - rows); clearAndInit(); }, x1, listBottom + 2, 40, 16, PLAIN);
+            button("▼", () -> { plScroll += rows; clearAndInit(); }, x1 + 44, listBottom + 2, 40, 16, PLAIN);
         }
         if (trs.size() > rows) {
-            button("▲", () -> { trScroll = Math.max(0, trScroll - rows); clearAndInit(); }, x2, by - 22, 40, 16, PLAIN);
-            button("▼", () -> { trScroll += rows; clearAndInit(); }, x2 + 44, by - 22, 40, 16, PLAIN);
+            button("▲", () -> { trScroll = Math.max(0, trScroll - rows); clearAndInit(); }, x2, listBottom + 2, 40, 16, PLAIN);
+            button("▼", () -> { trScroll += rows; clearAndInit(); }, x2 + 44, listBottom + 2, 40, 16, PLAIN);
         }
-        int cx = width / 2;
-        button("⏮", Spotify::previous, cx - 70, by, 30, 20, PLAIN);
-        button(() -> Spotify.playing ? "❚❚" : "▶", Spotify::toggle, cx - 36, by, 30, 20, () -> ACCENT);
-        button("⏭", Spotify::next, cx - 2, by, 30, 20, PLAIN);
-        button("−", () -> Spotify.volume(-10), cx + 40, by, 22, 20, PLAIN);
-        button("+", () -> Spotify.volume(10), cx + 64, by, 22, 20, PLAIN);
-        if (!Spotify.connected()) button("Mit Spotify verbinden", Spotify::login, 14, by, 130, 20, ACCENT);
-        else button("Neu laden", () -> { Spotify.loadPlaylists(); if (Spotify.openPlaylist != null) Spotify.openPlaylist(Spotify.openPlaylist); }, 14, by, 80, 20, PLAIN);
-        button("Fertig", this::close, width - 76, by, 62, 20, ACCENT);
     }
 
     @Override
@@ -74,8 +92,11 @@ public class MusicScreen extends JScreen {
         int colW = (width - 40) / 2;
         ctx.drawText(textRenderer, "— PLAYLISTS", 14, 28, Gfx.MUTED, false);
         ctx.drawText(textRenderer, "— LIEDER", 26 + colW, 28, Gfx.MUTED, false);
+        // "Jetzt laeuft" oben rechts in der Kopfzeile, gekuerzt – kann nichts ueberdecken
         String now = Spotify.nowTitle.isEmpty() ? Spotify.status : (Spotify.playing ? "▶ " : "❚❚ ") + Spotify.nowTitle + " – " + Spotify.nowArtist;
-        ctx.drawText(textRenderer, textRenderer.trimToWidth(now, width - 240), width / 2 + 96, height - 24, Gfx.TEXT, false);
+        int nx = 14 + logoW() + 8 + textRenderer.getWidth("Spotify") + 16;
+        String nt = textRenderer.trimToWidth(now, Math.max(0, width - 14 - nx));
+        ctx.drawText(textRenderer, nt, width - 14 - textRenderer.getWidth(nt), 12, Gfx.ACC2, false);
         if (!Spotify.connected()) {
             int y = 50;
             for (String l : new String[]{
@@ -85,7 +106,8 @@ public class MusicScreen extends JScreen {
                 "3. Client-ID im Menü (J → Musik → Spotify) eintragen",
                 "4. \"Mit Spotify verbinden\" – Browser öffnet sich",
                 "Steuerung braucht Spotify Premium, Musik läuft in der Spotify-App."}) {
-                ctx.drawText(textRenderer, l, 14, y, y == 50 ? Gfx.ACC2 : Gfx.TEXT, false);
+                if (y > listBottom - 10) break;
+                ctx.drawText(textRenderer, textRenderer.trimToWidth(l, width - 28), 14, y, y == 50 ? Gfx.ACC2 : Gfx.TEXT, false);
                 y += 12;
             }
         }

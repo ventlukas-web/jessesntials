@@ -55,7 +55,7 @@ public class MenuScreen extends JScreen {
                 () -> cat == c ? ACCENT : GHOST);
             y += step;
         }
-        button("HUD verschieben", () -> Screens.open(HudEditorScreen::new), 14, bottom - 46, sideW - 8, 18, PLAIN);
+        button("HUD-Editor", () -> Screens.open(HudEditorScreen::new), 14, bottom - 46, sideW - 8, 18, PLAIN);
         button("Fertig", this::close, 14, bottom - 24, sideW - 8, 18, ACCENT);
 
         if (cat == Category.THEMES) { buildThemes(); return; }

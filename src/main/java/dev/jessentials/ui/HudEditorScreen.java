@@ -43,9 +43,13 @@ public class HudEditorScreen extends JScreen {
     @Override
     protected void foreground(DrawContext ctx, int mx, int my, float delta) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        Features.renderHud(ctx, mc, true);
         boolean twitch = JessiConfig.get().enabled;
-        if (twitch) TwitchHud.draw(ctx, true, true);
+        dev.jessentials.core.Layout.begin(ctx, mc, true);
+        if (twitch) {
+            TwitchHud.draw(ctx, true, true);
+            dev.jessentials.core.Layout.occupied().add(new float[]{TwitchHud.bx, TwitchHud.by, TwitchHud.bw, TwitchHud.bh});
+        }
+        Features.renderHud(ctx, mc, true);
         handleDrag(mx, my, twitch);
 
         List<HudFeature> huds = Features.huds();
@@ -61,7 +65,7 @@ public class HudEditorScreen extends JScreen {
                 dragTwitch ? Gfx.TEXT : hover ? Gfx.ACC1 : Gfx.alpha(Gfx.ACC1, 0x70));
             if (hover || dragTwitch) ctx.drawTextWithShadow(textRenderer, "Twitch-Chat", (int) TwitchHud.bx, (int) TwitchHud.by - 12, Gfx.ACC1);
         }
-        String t = "HUDs mit der linken Maustaste ziehen · ausgeschaltete HUDs im Menü (J) einschalten";
+        String t = textRenderer.trimToWidth("HUDs mit der linken Maustaste ziehen · ausgeschaltete HUDs im Menü (J) einschalten", width - 20);
         ctx.drawTextWithShadow(textRenderer, Text.literal(t), (width - textRenderer.getWidth(t)) / 2, height - 40, Gfx.TEXT);
     }
 
@@ -85,7 +89,8 @@ public class HudEditorScreen extends JScreen {
             c.x = nx / width; c.y = ny / height;
         } else if (!down) {
             if (dragTwitch) JessiConfig.get().save();
-            if (drag != null) Store.saveNow();
+            // Losgelassen auf belegter Flaeche: das HUD bleibt an der freien Stelle, an die es ausgewichen ist
+            if (drag != null && drag.drawn) { drag.moveTo(drag.bx / width, drag.by / height); Store.saveNow(); }
             drag = null; dragTwitch = false;
         }
         wasDown = down;

@@ -204,8 +204,8 @@ public class Auction extends HudFeature {
         int y = 78;
         for (int k = 0; k < Math.min(3, top.size()); k++) {
             var e = top.get(k);
-            ctx.drawText(tr, (k + 1) + ". " + e.getKey(), 8, y, k == 0 ? Gfx.TEXT : Gfx.MUTED, false);
             String v = Payments.fmt(e.getValue());
+            ctx.drawText(tr, tr.trimToWidth((k + 1) + ". " + e.getKey(), w - 20 - tr.getWidth(v)), 8, y, k == 0 ? Gfx.TEXT : Gfx.MUTED, false);
             ctx.drawText(tr, v, w - 6 - tr.getWidth(v), y, k == 0 ? Gfx.TEXT : Gfx.MUTED, false);
             y += 10;
         }

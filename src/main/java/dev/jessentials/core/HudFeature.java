@@ -50,25 +50,51 @@ public abstract class HudFeature extends Feature {
 
     public static float scale() { return Store.num("hud", "scale", 1.0f); }
 
-    /** Wird vom HUD-Renderer aufgerufen. */
-    public final void render(DrawContext ctx, MinecraftClient mc, boolean preview) {
-        drawn = false;
-        TextRenderer tr = mc.textRenderer;
-        int[] sz = size(mc, tr, preview);
-        if (sz == null || sz[0] <= 0 || sz[1] <= 0) return;
-        float s = scale();
-        int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
-        float w = sz[0] * s, h = sz[1] * s;
+    /** Groesse dieses Frames (vor Skalierung), von measure() gesetzt. */
+    private int[] lastSize;
+
+    /** Phase 1: Groesse ermitteln. null = nichts zu zeichnen. */
+    public final int[] measure(MinecraftClient mc, boolean preview) {
+        lastSize = size(mc, mc.textRenderer, preview);
+        if (lastSize == null || lastSize[0] <= 0 || lastSize[1] <= 0) lastSize = null;
+        return lastSize;
+    }
+
+    /** Wunsch-Position in GUI-Pixeln (gespeichert oder Standard). */
+    public float[] desired(int sw, int sh, float w, float h) {
         float x = Math.max(0, Math.min(sw - w, px() * sw));
         float y = Math.max(0, Math.min(sh - h, py() * sh));
-        bx = x; by = y; bw = w; bh = h; drawn = true;
+        return new float[]{x, y};
+    }
+
+    /** Vom Nutzer verschoben? (dann hat die Position Vorrang beim Ausweichen) */
+    public boolean moved() { return Store.has(id, "x"); }
+
+    /** Phase 2: an der (kollisionsfreien) Stelle zeichnen. */
+    public final void drawAt(DrawContext ctx, MinecraftClient mc, float x, float y, boolean preview) {
+        drawn = false;
+        if (lastSize == null) return;
+        float s = scale();
+        bx = x; by = y; bw = lastSize[0] * s; bh = lastSize[1] * s; drawn = true;
         var m = ctx.getMatrices();
         m.pushMatrix();
         m.translate(x, y);
         m.scale(s, s);
-        if (card()) Ui.card(ctx, 0, 0, sz[0], sz[1]);
-        paint(ctx, mc, tr, sz[0], sz[1], preview);
+        if (card()) Ui.card(ctx, 0, 0, lastSize[0], lastSize[1]);
+        paint(ctx, mc, mc.textRenderer, lastSize[0], lastSize[1], preview);
         m.popMatrix();
+    }
+
+    /** Einzeln zeichnen (ohne Ausweichen), z. B. fuer das Scoreboard. */
+    public final void render(DrawContext ctx, MinecraftClient mc, boolean preview) {
+        drawn = false;
+        int[] sz = measure(mc, preview);
+        if (sz == null) return;
+        float s = scale();
+        int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+        float[] p = desired(sw, sh, sz[0] * s, sz[1] * s);
+        float[] r = Layout.resolveFor(this, p[0], p[1], sz[0] * s, sz[1] * s, sw, sh);
+        drawAt(ctx, mc, r[0], r[1], preview);
     }
 
     // Kleine Hilfen fuer Unterklassen

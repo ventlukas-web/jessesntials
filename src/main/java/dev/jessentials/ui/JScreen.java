@@ -111,7 +111,7 @@ public abstract class JScreen extends Screen {
 
     /** Grosses Panel mit Verlaufs-Leiste. */
     protected static void panel(DrawContext ctx, int x, int y, int w, int h) {
-        Gfx.round(ctx, x, y, w, h, 3, Gfx.PANEL);
+        Gfx.round(ctx, x, y, w, h, 3, 0xFF000000 | Gfx.BG);
         Gfx.vgrad(ctx, x, y + 1, x + 3, y + h - 1, Gfx.ACC1, Gfx.ACC2);
     }
 

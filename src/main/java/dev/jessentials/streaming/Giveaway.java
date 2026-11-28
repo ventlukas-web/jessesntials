@@ -193,7 +193,7 @@ public class Giveaway extends HudFeature {
         String c = entrants.size() + " Teilnehmer";
         ctx.drawText(tr, c, w - 6 - tr.getWidth(c), 31, Gfx.ACC2, false);
         Ui.bar(ctx, 8, 42, w - 14, 2, total <= 0 ? 1 : left / (float) total);
-        ctx.drawText(tr, "Stichwort: " + kw(), 8, 48, Gfx.MUTED, false);
+        ctx.drawText(tr, tr.trimToWidth("Stichwort: " + kw(), w - 16), 8, 48, Gfx.MUTED, false);
         int y = 60;
         List<String> l = new ArrayList<>(entrants);
         for (int k = Math.max(0, l.size() - 5); k < l.size(); k++) {

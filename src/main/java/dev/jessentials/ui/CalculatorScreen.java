@@ -23,7 +23,7 @@ public class CalculatorScreen extends JScreen {
     @Override
     protected void build() {
         pw = 4 * 34 + 3 * 4 + 24 + 150;
-        ph = 6 * 24 + 60;
+        ph = 6 * 24 + 84;
         px = (width - pw) / 2; py = Math.max(8, (height - ph) / 2);
         int x0 = px + 14, y0 = py + 50;
         input = field(x0, py + 24, 4 * 34 + 3 * 4, 18, expr, 120, s -> expr = s);
@@ -81,6 +81,7 @@ public class CalculatorScreen extends JScreen {
         ctx.drawText(textRenderer, "— VERLAUF", hx, py + 50, Gfx.MUTED, false);
         int y = py + 64;
         for (String h : HISTORY) {
+            if (y > py + ph - 56) break;
             ctx.drawText(textRenderer, textRenderer.trimToWidth(h, 140), hx, y, Gfx.TEXT, false);
             y += 12;
         }

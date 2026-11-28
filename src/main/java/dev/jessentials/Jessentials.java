@@ -3,6 +3,7 @@ package dev.jessentials;
 import dev.jessentials.core.Chat;
 import dev.jessentials.core.Features;
 import dev.jessentials.core.HudSettings;
+import dev.jessentials.core.Layout;
 import dev.jessentials.core.Notify;
 import dev.jessentials.core.Profiler;
 import dev.jessentials.hud.ArmorHud;
@@ -105,20 +106,25 @@ public class Jessentials implements ClientModInitializer {
 
         TwitchChat.start();
 
-        // HUD: alle Jessentials-HUDs + Hinweise, und das Twitch-Chat-HUD
-        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.of(ID, "features"), (ctx, tick) -> {
+        // HUD in fester Reihenfolge: Platz verteilen -> Twitch-Chat -> Features -> Hinweise (nichts ueberdeckt sich)
+        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.of(ID, "hud"), (ctx, tick) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             Profiler.frame();
-            if (mc.options.hudHidden || mc.currentScreen instanceof HudEditorScreen) return;
+            if (mc.options.hudHidden || mc.currentScreen instanceof dev.jessentials.ui.JScreen) return; // im Menue nicht durchscheinen
+            Layout.begin(ctx, mc, false);
+            TwitchHud.render(ctx, tick);
+            if (JessiConfig.get().enabled && !hidden && TwitchHud.visibleRecently())
+                Layout.occupied().add(new float[]{TwitchHud.bx, TwitchHud.by, TwitchHud.bw, TwitchHud.bh});
             Features.renderHud(ctx, mc, false);
+            Notify.render(ctx, mc);
         });
-        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.of(ID, "twitch_chat"), TwitchHud::render);
-        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.of(ID, "notify"), (ctx, tick) -> Notify.render(ctx, MinecraftClient.getInstance()));
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((m, overlay) -> { if (!overlay) Layout.chatActivity(); });
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register((m, sm, snd, pr, ts) -> Layout.chatActivity());
         // Eigenes Scoreboard ersetzt das Vanilla-Scoreboard, wenn eingeschaltet
         HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, orig -> (ctx, tick) -> {
             ScoreboardHud sb = Features.get(ScoreboardHud.class);
             MinecraftClient mc = MinecraftClient.getInstance();
-            if (sb != null && sb.isOn()) { if (!(mc.currentScreen instanceof HudEditorScreen)) sb.render(ctx, mc, false); }
+            if (sb != null && sb.isOn()) { if (!(mc.currentScreen instanceof dev.jessentials.ui.JScreen)) sb.render(ctx, mc, false); }
             else orig.render(ctx, tick);
         });
 

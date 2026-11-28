@@ -30,7 +30,10 @@ public class Watermark extends HudFeature {
                 if (s instanceof dev.jessentials.ui.JScreen) return; // eigene Screens haben schon das Logo
                 TextRenderer tr = client.textRenderer;
                 String t = "JESSENTIALS";
-                int x = s.width - tr.getWidth(t) - 6;
+                int x = s.width - tr.getWidth(t) - 6, tw = tr.getWidth(t);
+                for (var e : s.children())
+                    if (e instanceof net.minecraft.client.gui.widget.ClickableWidget cw && cw.visible
+                        && cw.getX() < x + tw + 2 && cw.getX() + cw.getWidth() > x - 2 && cw.getY() < 16 && cw.getY() + cw.getHeight() > 3) return;
                 Gfx.apply();
                 Ui.gradient(ctx, tr, t, x, 5);
             }));
