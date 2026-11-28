@@ -6,7 +6,7 @@ Die Mod von JessiTTV für **HugoSMP**. Eigenes Feature-System, Jessi-Design mit 
 
 | Bereich | Features |
 |---|---|
-| Chat | Twitch-Chat-HUD (anonym, Abzeichen, Subs/Raids, Erwähnungen) |
+| Chat | Twitch-Chat-HUD für twitch.tv/ichbinsjessi (anonym, Abzeichen, Subs/Raids, Erwähnungen) |
 | HUD | Uhrzeit, FPS/Ping, Koordinaten, Keystrokes, Modul-Liste, RAM, Kompass, Armor HUD, Item-Zähler, Wegpunkte, Notizen, eigenes Scoreboard, HUD-Editor |
 | Visuals | Fullbright, NoFog, Anti-Leak (Netherite-Blöcke + Chat-Schutz), Luft-Partikel, Jump-Ringe, glänzender Regen, Low-HP-Warnung, Wasserzeichen |
 | Stream | Auktion, Giveaway, Werbung (ohne Auto-Werbung) |
