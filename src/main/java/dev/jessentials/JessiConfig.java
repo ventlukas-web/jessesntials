@@ -16,7 +16,7 @@ public class JessiConfig {
     /** Twitch-Chat-HUD an/aus (trennt auch die Verbindung). */
     public boolean enabled = true;
     /** Twitch-Kanal, dessen Chat angezeigt wird. */
-    public String channel = "ichbinsjessi";
+    public String channel = "ichbinesjessi";
 
     // Position als Anteil der Bildschirmgroesse (0..1), damit es bei jeder GUI-Skalierung passt
     public float x = 0.01f;
@@ -72,8 +72,8 @@ public class JessiConfig {
     }
 
     private void sanitize() {
-        // Jessis Twitch-Kanal heisst ichbinsjessi; der fruehere Standard "jessittv" wird umgestellt
-        if (channel == null || channel.equalsIgnoreCase("jessittv")) channel = "ichbinsjessi";
+        // Jessis Twitch-Kanal heisst ichbinesjessi; fruehere Standardwerte werden umgestellt
+        if (channel == null || channel.equalsIgnoreCase("jessittv") || channel.equalsIgnoreCase("ichbinesjessi")) channel = "ichbinesjessi";
         if (theme == null || theme.isEmpty()) theme = "jessi";
         if (customAcc1 == null) customAcc1 = "#FF6FB5";
         if (customAcc2 == null) customAcc2 = "#FFB38A";
@@ -90,7 +90,7 @@ public class JessiConfig {
     public static String normalizeChannel(String s) {
         if (s == null) return "";
         s = s.trim().toLowerCase();
-        int slash = s.lastIndexOf('/');               // auch komplette Links wie twitch.tv/ichbinsjessi
+        int slash = s.lastIndexOf('/');               // auch komplette Links wie twitch.tv/ichbinesjessi
         if (slash >= 0) s = s.substring(slash + 1);
         return s.replaceAll("[^a-z0-9_]", "");
     }
