@@ -98,7 +98,6 @@ public class Jessentials implements ClientModInitializer {
         Features.add(new Screenshot());
         Features.add(new SchematicPreview());
         Features.add(new LagAnalysis());
-        Features.add(new dev.jessentials.tools.JessiAI());
         Features.add(new FpsBoost());
         Features.add(new MusicFeature());
         Features.add(new JoinButton());
