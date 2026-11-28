@@ -104,7 +104,7 @@ public final class TwitchHud {
 
         // Karte: fast schwarz, kleiner Radius, Sunset-Verlauf als Leiste links
         Gfx.round(ctx, 0, 0, w, h, 3, (bgA << 24) | Gfx.BG);
-        Gfx.vgrad(ctx, 0, 1, 3, h - 1, Gfx.ACC1, Gfx.ACC2);
+        Gfx.sideBar(ctx, 0, 0, h, Gfx.ACC1, Gfx.ACC2);
         Gfx.hgrad(ctx, 3, HEADER_H - 1, w, HEADER_H, Gfx.alpha(Gfx.ACC1, 0xC0), Gfx.alpha(Gfx.ACC2, 0x00));
 
         // Status-Chip
@@ -122,8 +122,8 @@ public final class TwitchHud {
         };
         int cx = PAD + 3;
         int cw = tr.getWidth(chip) + 6;
-        ctx.fill(cx, 2, cx + cw, 11, Gfx.alpha(chipCol, 0x40));
-        ctx.fill(cx, 2, cx + 1, 11, chipCol);
+        Gfx.round(ctx, cx, 2, cw, 9, 0, Gfx.alpha(chipCol, 0x40));
+        if (Gfx.R() < 3) ctx.fill(cx, 2, cx + 1, 11, chipCol);
         ctx.drawText(tr, chip, cx + 4, 3, chipCol, false);
         String brand = "JESSENTIALS";
         int brandW = tr.getWidth(brand);

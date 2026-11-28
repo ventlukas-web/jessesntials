@@ -46,6 +46,9 @@ public class JessiConfig {
     /** Mod aktualisiert sich selbst ueber GitHub-Releases (ventlukas-web/jessesntials). */
     public boolean autoUpdate = true;
 
+    /** Eckenradius fuer das ganze Design: 0 = eckig ... 8 = sehr rund. */
+    public int radius = 4;
+
     /** Theme-ID (siehe JessiTheme), "custom" = eigene Farben. */
     public String theme = "jessi";
     public String customAcc1 = "#FF6FB5";

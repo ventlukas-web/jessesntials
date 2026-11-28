@@ -47,8 +47,9 @@ public class ModuleListHud extends HudFeature {
             String s = cache.get(i);
             int tw = tr.getWidth(s) + 10, x = w - tw, y = i * 12;
             int col = Gfx.lerp(Gfx.ACC1, Gfx.ACC2, (float) i / n);
-            ctx.fill(x, y, w, y + 12, Gfx.alpha(0xFF000000 | Gfx.BG, 0xB0));
-            ctx.fill(w - 2, y, w, y + 12, col);
+            Gfx.round(ctx, x, y, tw, 11, 0, Gfx.alpha(0xFF000000 | Gfx.BG, 0xB0));
+            if (Gfx.R() < 3) ctx.fill(w - 2, y, w, y + 11, col);
+            else Gfx.round(ctx, w - 3, y + 3, 2, 5, 0, col);
             ctx.drawTextWithShadow(tr, s, x + 4, y + 2, col);
         }
     }

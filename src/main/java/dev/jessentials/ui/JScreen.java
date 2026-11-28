@@ -67,8 +67,7 @@ public abstract class JScreen extends Screen {
     /** Kasten hinter einem Eingabefeld. */
     protected void fieldBox(DrawContext ctx, TextFieldWidget f) {
         int x = f.getX() - 5, y = f.getY() - 5, w = f.getWidth() + 10, h = 18;
-        ctx.fill(x, y, x + w, y + h, Gfx.TILE);
-        Gfx.outline(ctx, x, y, w, h, f.isFocused() ? Gfx.ACC2 : Gfx.LINE);
+        Gfx.box(ctx, x, y, w, h, Gfx.TILE, f.isFocused() ? Gfx.ACC2 : Gfx.LINE);
     }
 
     @Override
@@ -102,7 +101,7 @@ public abstract class JScreen extends Screen {
         String label = b.label().get();
         int x = w.getX(), y = w.getY(), bw = w.getWidth(), bh = w.getHeight();
         if (st == GHOST) {
-            if (hover) ctx.fill(x, y, x + bw, y + bh, Gfx.TILE_HOVER);
+            if (hover) Gfx.round(ctx, x, y, bw, bh, 0, Gfx.TILE_HOVER);
         } else Ui.tile(ctx, x, y, bw, bh, hover, st == ACCENT);
         int col = st == ACCENT ? 0xFF1A1016 : Gfx.TEXT;
         String shown = textRenderer.getWidth(label) > bw - 6 ? textRenderer.trimToWidth(label, bw - 10) + "…" : label;
@@ -111,8 +110,8 @@ public abstract class JScreen extends Screen {
 
     /** Grosses Panel mit Verlaufs-Leiste. */
     protected static void panel(DrawContext ctx, int x, int y, int w, int h) {
-        Gfx.round(ctx, x, y, w, h, 3, 0xFF000000 | Gfx.BG);
-        Gfx.vgrad(ctx, x, y + 1, x + 3, y + h - 1, Gfx.ACC1, Gfx.ACC2);
+        Gfx.round(ctx, x, y, w, h, 0, 0xFF000000 | Gfx.BG);
+        Gfx.sideBar(ctx, x, y, h, Gfx.ACC1, Gfx.ACC2);
     }
 
     /** Breite des fetten Logos (fett ist breiter als normaler Text). */

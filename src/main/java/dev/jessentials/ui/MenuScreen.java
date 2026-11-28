@@ -168,6 +168,20 @@ public class MenuScreen extends JScreen {
             k.theme = "custom".equals(k.theme) ? "jessi" : "custom";
             k.save();
         }, x + 6, y + 44, w, 18, () -> "custom".equals(JessiConfig.get().theme) ? ACCENT : PLAIN);
+        // Ecken fuer das ganze Design
+        int[] radii = {0, 2, 4, 6, 8};
+        String[] names = {"Eckig", "Leicht rund", "Rund", "Runder", "Sehr rund"};
+        button(() -> {
+            int r = JessiConfig.get().radius, k = 0;
+            for (int i = 0; i < radii.length; i++) if (radii[i] == r) k = i;
+            return "Ecken: " + names[k];
+        }, () -> {
+            JessiConfig k = JessiConfig.get();
+            int i = 0;
+            for (int j = 0; j < radii.length; j++) if (radii[j] == k.radius) i = j;
+            k.radius = radii[(i + 1) % radii.length];
+            k.save();
+        }, x + 6, y + 78, w, 18, () -> PLAIN);
     }
 
     // ---------------------------------------------------------------- Zeichnen
@@ -177,8 +191,7 @@ public class MenuScreen extends JScreen {
         panel(ctx, 6, 6, width - 12, height - 12);
         ctx.fill(10 + sideW, top, 11 + sideW, bottom, Gfx.LINE);
         int dx = width - detW - 10;
-        Gfx.round(ctx, dx, top, detW, bottom - top, 2, Gfx.alpha(0xFF000000 | Gfx.BG, 0xC0));
-        Gfx.outline(ctx, dx, top, detW, bottom - top, Gfx.LINE);
+        Gfx.box(ctx, dx, top, detW, bottom - top, Gfx.TILE, Gfx.LINE);
     }
 
     @Override
@@ -196,9 +209,8 @@ public class MenuScreen extends JScreen {
             Feature f = shown.get(c[4]);
             boolean hover = mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3];
             boolean isSel = f == sel;
-            ctx.fill(c[0], c[1], c[0] + c[2], c[1] + c[3], hover ? Gfx.TILE_HOVER : Gfx.TILE);
-            Gfx.outline(ctx, c[0], c[1], c[2], c[3], isSel ? Gfx.ACC1 : Gfx.LINE);
-            if (f.hasToggle() && f.isOn()) Gfx.vgrad(ctx, c[0], c[1] + 1, c[0] + 2, c[1] + c[3] - 1, Gfx.ACC1, Gfx.ACC2);
+            Gfx.box(ctx, c[0], c[1], c[2], c[3], hover ? Gfx.TILE_HOVER : Gfx.TILE, isSel ? Gfx.ACC1 : Gfx.LINE);
+            if (f.hasToggle() && f.isOn()) Gfx.sideBar(ctx, c[0] + 1, c[1], c[3], Gfx.ACC1, Gfx.ACC2);
             int tw = c[2] - (f.hasToggle() ? 40 : 20);
             String nm = f.name;
             while (nm.length() > 1 && textRenderer.getWidth(Text.literal(nm).styled(s -> s.withBold(true))) > tw) nm = nm.substring(0, nm.length() - 1);
@@ -225,8 +237,7 @@ public class MenuScreen extends JScreen {
             int x = (int) r[1], y = (int) r[2], w = (int) r[3];
             if (s.kind == Setting.Kind.TEXT) { ctx.drawText(textRenderer, textRenderer.trimToWidth(s.label, w), x, y, Gfx.MUTED, false); continue; }
             boolean hover = mx >= x && mx < x + w && my >= y && my < y + 18;
-            ctx.fill(x, y, x + w, y + 18, hover ? Gfx.TILE_HOVER : Gfx.TILE);
-            Gfx.outline(ctx, x, y, w, 18, hover ? Gfx.ACC1 : Gfx.LINE);
+            Gfx.box(ctx, x, y, w, 18, hover ? Gfx.TILE_HOVER : Gfx.TILE, hover ? Gfx.ACC1 : Gfx.LINE);
             if (s.kind == Setting.Kind.TOGGLE) {
                 ctx.drawText(textRenderer, textRenderer.trimToWidth(s.label, w - 30), x + 5, y + 5, Gfx.TEXT, false);
                 Gfx.toggle(ctx, x + w - 21, y + 5, s.on());
@@ -245,8 +256,9 @@ public class MenuScreen extends JScreen {
             JessiTheme t = all.get(c[4]);
             boolean hover = mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3];
             boolean on = t.id().equals(cur);
-            ctx.fill(c[0], c[1], c[0] + c[2], c[1] + c[3], 0xFF000000 | (t.bg() & 0xFFFFFF));
-            Gfx.hgrad(ctx, c[0] + 1, c[1] + c[3] - 5, c[0] + c[2] - 1, c[1] + c[3] - 1, t.acc1(), t.acc2());
+            Gfx.round(ctx, c[0], c[1], c[2], c[3], 0, 0xFF000000 | (t.bg() & 0xFFFFFF));
+            int rr = Math.min(Gfx.R(), 4);
+            Gfx.hgrad(ctx, c[0] + 1 + rr, c[1] + c[3] - 5, c[0] + c[2] - 1 - rr, c[1] + c[3] - 2, t.acc1(), t.acc2());
             ctx.fill(c[0] + 7, c[1] + 7, c[0] + 15, c[1] + 15, t.acc1());
             ctx.fill(c[0] + 17, c[1] + 7, c[0] + 25, c[1] + 15, t.acc2());
             ctx.drawText(textRenderer, textRenderer.trimToWidth(t.name(), c[2] - 48), c[0] + 31, c[1] + 8, t.text(), false);
@@ -257,6 +269,7 @@ public class MenuScreen extends JScreen {
         ctx.drawText(textRenderer, Text.literal("Eigenes Theme").styled(s -> s.withBold(true)), dx + 8, top + 8, Gfx.ACC1, false);
         ctx.drawText(textRenderer, "Zwei Farben als #RRGGBB", dx + 8, top + 20, Gfx.MUTED, false);
         ctx.drawText(textRenderer, "eintragen und benutzen.", dx + 8, top + 30, Gfx.MUTED, false);
+        ctx.drawText(textRenderer, Text.literal("Design").styled(s -> s.withBold(true)), dx + 8, top + 106, Gfx.ACC1, false);
     }
 
     @Override

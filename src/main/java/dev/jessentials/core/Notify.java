@@ -45,7 +45,7 @@ public final class Notify {
             if (a < 10) continue;
             int acc = c.color != 0 ? c.color : Gfx.ACC1;
             Gfx.round(ctx, x, y, w, h, 2, Gfx.alpha(0xFF000000 | Gfx.BG, a * 235 / 255));
-            ctx.fill(x, y + 1, x + 2, y + h - 1, Gfx.alpha(acc, a));
+            Gfx.sideBar(ctx, x, y, h, Gfx.alpha(acc, a), Gfx.alpha(acc, a));
             ctx.drawTextWithShadow(tr, Text.literal(c.title).styled(s -> s.withBold(true)), x + 8, y + 4, Gfx.alpha(acc, a));
             ctx.drawTextWithShadow(tr, c.text, x + 8, y + 15, Gfx.alpha(Gfx.TEXT, a));
             y += h + 4;

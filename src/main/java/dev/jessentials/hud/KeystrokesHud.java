@@ -42,11 +42,8 @@ public class KeystrokesHud extends HudFeature {
     }
 
     private static void key(DrawContext ctx, TextRenderer tr, int x, int y, int w, int h, String label, boolean down) {
-        if (down) Gfx.hgrad(ctx, x, y, x + w, y + h, Gfx.ACC1, Gfx.ACC2);
-        else {
-            Gfx.round(ctx, x, y, w, h, 2, Gfx.alpha(0xFF000000 | Gfx.BG, 0xB8));
-            Gfx.outline(ctx, x, y, w, h, Gfx.LINE);
-        }
+        if (down) Gfx.roundGrad(ctx, x, y, w, h, Gfx.ACC1, Gfx.ACC2);
+        else Gfx.box(ctx, x, y, w, h, Gfx.alpha(0xFF000000 | Gfx.BG, 0xB8), Gfx.LINE);
         ctx.drawText(tr, label, x + (w - tr.getWidth(label)) / 2, y + (h - 7) / 2, down ? 0xFF1A1016 : Gfx.TEXT, !down);
     }
 

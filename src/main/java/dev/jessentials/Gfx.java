@@ -43,6 +43,13 @@ public final class Gfx {
     /** Kennung, damit gecachte Chat-Zeilen beim Theme-Wechsel neu gebaut werden. */
     public static int themeKey() { return applied == null ? 0 : applied.hashCode(); }
 
+    /** Eckenradius aus den Design-Einstellungen (0 = eckig). */
+    public static int R() {
+        try { return Math.max(0, Math.min(12, JessiConfig.get().radius)); } catch (Throwable t) { return 4; }
+    }
+
+    private static int clampR(int r, int w, int h) { return Math.max(0, Math.min(r, Math.min(w, h) / 2)); }
+
     public static int lerp(int a, int b, float t) {
         t = Math.max(0f, Math.min(1f, t));
         int aa = a >>> 24, ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
@@ -62,7 +69,7 @@ public final class Gfx {
 
     /** Rechteck mit kleinem Radius, ohne Ueberlappung (gleichmaessige Transparenz). */
     public static void round(DrawContext c, int x, int y, int w, int h, int r, int col) {
-        r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+        r = clampR(R(), w, h);   // Radius kommt immer aus der Einstellung "Ecken"
         for (int i = 0; i < r; i++) {
             int in = inset(r, i);
             c.fill(x + in, y + i, x + w - in, y + i + 1, col);
@@ -85,15 +92,85 @@ public final class Gfx {
         c.fillGradient(x1, y1, x2, y2, top, bottom);
     }
 
+    /** Rahmen, folgt dem eingestellten Eckenradius. */
     public static void outline(DrawContext c, int x, int y, int w, int h, int col) {
-        c.fill(x, y, x + w, y + 1, col);
-        c.fill(x, y + h - 1, x + w, y + h, col);
-        c.fill(x, y + 1, x + 1, y + h - 1, col);
-        c.fill(x + w - 1, y + 1, x + w, y + h - 1, col);
+        int r = clampR(R(), w, h);
+        if (r <= 1) {
+            c.fill(x, y, x + w, y + 1, col);
+            c.fill(x, y + h - 1, x + w, y + h, col);
+            c.fill(x, y + 1, x + 1, y + h - 1, col);
+            c.fill(x + w - 1, y + 1, x + w, y + h - 1, col);
+            return;
+        }
+        c.fill(x + r, y, x + w - r, y + 1, col);
+        c.fill(x + r, y + h - 1, x + w - r, y + h, col);
+        c.fill(x, y + r, x + 1, y + h - r, col);
+        c.fill(x + w - 1, y + r, x + w, y + h - r, col);
+        for (int i = 0; i < r; i++) {
+            int in = inset(r, i), next = i + 1 < r ? inset(r, i + 1) : 0;
+            int a = Math.min(in, next), b = Math.max(in, next) + 1;
+            c.fill(x + a, y + i, x + b, y + i + 1, col);
+            c.fill(x + w - b, y + i, x + w - a, y + i + 1, col);
+            c.fill(x + a, y + h - 1 - i, x + b, y + h - i, col);
+            c.fill(x + w - b, y + h - 1 - i, x + w - a, y + h - i, col);
+        }
+    }
+
+    /** Waagrechter Verlauf mit abgerundeten Ecken (z. B. Akzent-Knoepfe). */
+    public static void roundGrad(DrawContext c, int x, int y, int w, int h, int left, int right) {
+        int r = clampR(R(), w, h);
+        if (r == 0) { hgrad(c, x, y, x + w, y + h, left, right); return; }
+        hgrad(c, x, y + r, x + w, y + h - r, left, right);
+        for (int i = 0; i < r; i++) {
+            int in = inset(r, i);
+            float f0 = in / (float) Math.max(1, w - 1), f1 = (w - in) / (float) Math.max(1, w - 1);
+            int l = lerp(left, right, f0), rr = lerp(left, right, f1);
+            hgrad(c, x + in, y + i, x + w - in, y + i + 1, l, rr);
+            hgrad(c, x + in, y + h - 1 - i, x + w - in, y + h - i, l, rr);
+        }
+    }
+
+    private static void roundFixed(DrawContext c, int x, int y, int w, int h, int r, int col) {
+        r = clampR(r, w, h);
+        for (int i = 0; i < r; i++) {
+            int in = inset(r, i);
+            c.fill(x + in, y + i, x + w - in, y + i + 1, col);
+            c.fill(x + in, y + h - 1 - i, x + w - in, y + h - i, col);
+        }
+        c.fill(x, y + r, x + w, y + h - r, col);
+    }
+
+    private static void roundGradFixed(DrawContext c, int x, int y, int w, int h, int r, int left, int right) {
+        r = clampR(r, w, h);
+        hgrad(c, x, y + r, x + w, y + h - r, left, right);
+        for (int i = 0; i < r; i++) {
+            int in = inset(r, i);
+            hgrad(c, x + in, y + i, x + w - in, y + i + 1, lerp(left, right, in / (float) w), lerp(left, right, (w - in) / (float) w));
+            hgrad(c, x + in, y + h - 1 - i, x + w - in, y + h - i, lerp(left, right, in / (float) w), lerp(left, right, (w - in) / (float) w));
+        }
+    }
+
+    /** Gefuellte Flaeche + Rahmen, beides mit dem eingestellten Radius. */
+    public static void box(DrawContext c, int x, int y, int w, int h, int fill, int border) {
+        round(c, x, y, w, h, 0, fill);
+        if (border != 0) outline(c, x, y, w, h, border);
+    }
+
+    /** Senkrechte Akzent-Leiste links, beginnt/endet unterhalb der Rundung. */
+    public static void sideBar(DrawContext c, int x, int y, int h, int top, int bottom) {
+        int r = clampR(R(), 4, h);
+        int pad = Math.max(1, r);
+        c.fillGradient(x, y + pad, x + 2, y + h - pad, top, bottom);
     }
 
     /** Eckiger Schalter im Sunset-Look (16 x 8). */
     public static void toggle(DrawContext c, int x, int y, boolean on) {
+        if (R() >= 3) {
+            // Pille mit runden Enden und rundem Knopf
+            if (on) roundGradFixed(c, x, y, 16, 8, 4, ACC1, ACC2); else roundFixed(c, x, y, 16, 8, 4, OFF);
+            roundFixed(c, on ? x + 9 : x + 1, y + 1, 6, 6, 3, on ? TEXT : MUTED);
+            return;
+        }
         if (on) {
             hgrad(c, x, y, x + 16, y + 8, ACC1, ACC2);
             c.fill(x + 9, y + 1, x + 15, y + 7, TEXT);
