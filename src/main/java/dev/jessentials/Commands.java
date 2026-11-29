@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.jessentials.core.Chat;
+import dev.jessentials.music.Music;
+import dev.jessentials.core.Store;
 import dev.jessentials.music.Spotify;
 import dev.jessentials.streaming.Advertising;
 import dev.jessentials.streaming.Auction;
@@ -136,16 +138,23 @@ final class Commands {
 
         d.register(literal("schem").executes(c -> { Screens.open(SchematicScreen::new); return 1; }));
 
-        d.register(literal("spotify")
-            .executes(c -> { Screens.open(MusicScreen::new); return 1; })
-            .then(literal("login").executes(c -> { Spotify.login(); return ok(Spotify.status); }))
-            .then(literal("play").executes(c -> { Spotify.toggle(); return 1; }))
-            .then(literal("pause").executes(c -> { Spotify.toggle(); return 1; }))
-            .then(literal("next").executes(c -> { Spotify.next(); return 1; }))
-            .then(literal("prev").executes(c -> { Spotify.previous(); return 1; }))
-            .then(literal("vol").then(argument("prozent", IntegerArgumentType.integer(0, 100)).executes(c -> {
-                Spotify.setVolume(IntegerArgumentType.getInteger(c, "prozent")); return 1;
-            }))));
+        for (String cmd : new String[]{"musik", "music", "spotify", "applemusic"}) {
+            final String c0 = cmd;
+            d.register(literal(cmd)
+                .executes(c -> {
+                    if (c0.equals("spotify")) Store.put("music", "source", 1);
+                    if (c0.equals("applemusic")) Store.put("music", "source", 2);
+                    Screens.open(MusicScreen::new); return 1;
+                })
+                .then(literal("login").executes(c -> { Music.connect(); return ok(Music.status()); }))
+                .then(literal("play").executes(c -> { Music.toggle(); return 1; }))
+                .then(literal("pause").executes(c -> { Music.toggle(); return 1; }))
+                .then(literal("next").executes(c -> { Music.next(); return 1; }))
+                .then(literal("prev").executes(c -> { Music.previous(); return 1; }))
+                .then(literal("vol").then(argument("prozent", IntegerArgumentType.integer(0, 100)).executes(c -> {
+                    Music.setVolume(IntegerArgumentType.getInteger(c, "prozent")); return 1;
+                }))));
+        }
     }
 
     private static int timer(String dur, String name) {
