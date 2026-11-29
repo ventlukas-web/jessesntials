@@ -48,6 +48,9 @@ public class KeysScreen extends JScreen {
         left.add(new Row("HUD-Editor", () -> code(Jessentials.hudKey), c -> bind(Jessentials.hudKey, c)));
         left.add(new Row("Fullbright", () -> code(Jessentials.fullbrightKey), c -> bind(Jessentials.fullbrightKey, c)));
         left.add(new Row("Screenshot ohne HUD", () -> code(Jessentials.shotKey), c -> bind(Jessentials.shotKey, c)));
+        left.add(new Row("Rechner öffnen", () -> code(Jessentials.calcKey), c -> bind(Jessentials.calcKey, c)));
+        left.add(new Row("Notizen öffnen", () -> code(Jessentials.notesKey), c -> bind(Jessentials.notesKey, c)));
+        left.add(new Row("Timer & Stoppuhr öffnen", () -> code(Jessentials.timerKey), c -> bind(Jessentials.timerKey, c)));
         for (Feature f : Features.all()) {
             if (!f.hasToggle() || f.id.equals("fullbright")) continue;
             right.add(new Row(f.name, () -> FeatureKeys.get(f), c -> FeatureKeys.set(f, c)));

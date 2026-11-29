@@ -16,6 +16,7 @@ import java.util.List;
 public class TimerHud extends HudFeature {
     public TimerHud() {
         super("timers", "Timer & Stoppuhr", "Timer: /timer 5m Name · Stoppuhr: /stopwatch", Category.TOOLS, true, 0.42f, 0.10f);
+        action("Fenster öffnen", () -> dev.jessentials.ui.Screens.open(dev.jessentials.ui.TimerScreen::new));
         action("Timer 1 Minute", () -> Timers.add(60, "1 Minute"));
         action("Timer 5 Minuten", () -> Timers.add(300, "5 Minuten"));
         action("Timer 10 Minuten", () -> Timers.add(600, "10 Minuten"));

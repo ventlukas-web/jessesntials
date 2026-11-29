@@ -9,6 +9,7 @@ import java.util.List;
 public class NotesHud extends RowsHud {
     public NotesHud() {
         super("notes", "Notizen", "Deine Notizen als HUD. /note add <Text>", false, 0.80f, 0.30f);
+        action("Notizen-Fenster öffnen", () -> dev.jessentials.ui.Screens.open(dev.jessentials.ui.NotesScreen::new));
         custom(dev.jessentials.core.Setting.text("Neue Notiz", () -> draft, v -> draft = v));
         action("Notiz hinzufügen", () -> { if (!draft.isBlank()) { Notes.add(draft); draft = ""; } });
         action("Letzte löschen", () -> Notes.remove(Notes.all().size() - 1));

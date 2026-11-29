@@ -58,8 +58,8 @@ public final class Layout {
     public static boolean overlapAllowed() { return Store.bool("hud", "overlap", true); }
 
     public static float[] resolveFor(HudFeature f, float x, float y, float w, float h, int sw, int sh) {
-        // Selbst platzierte HUDs bleiben genau dort, auch auf anderen HUDs
-        if (overlapAllowed() && f.moved()) {
+        // Uebereinander erlaubt: kein HUD weicht aus, jedes bleibt genau an seiner Stelle
+        if (overlapAllowed()) {
             OCC.add(new float[]{x, y, w, h});
             return new float[]{x, y};
         }

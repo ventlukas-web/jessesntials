@@ -79,7 +79,9 @@ final class Commands {
 
         d.register(literal("werbung").executes(c -> { Advertising.send(); return 1; }));
 
+        d.register(literal("notes").executes(c -> { Screens.open(dev.jessentials.ui.NotesScreen::new); return 1; }));
         d.register(literal("note")
+            .executes(c -> { Screens.open(dev.jessentials.ui.NotesScreen::new); return 1; })
             .then(literal("add").then(argument("text", StringArgumentType.greedyString()).executes(c -> {
                 Notes.add(StringArgumentType.getString(c, "text")); return ok("Notiz " + Notes.all().size() + " gespeichert.");
             })))
@@ -108,13 +110,15 @@ final class Commands {
             })));
 
         d.register(literal("timer")
+            .executes(c -> { Screens.open(dev.jessentials.ui.TimerScreen::new); return 1; })
             .then(literal("cancel").executes(c -> ok(Timers.cancelAll() + " Timer gelöscht.")))
             .then(argument("dauer", StringArgumentType.word())
                 .executes(c -> timer(StringArgumentType.getString(c, "dauer"), null))
                 .then(argument("name", StringArgumentType.greedyString()).executes(c -> timer(StringArgumentType.getString(c, "dauer"), StringArgumentType.getString(c, "name"))))));
 
         d.register(literal("stopwatch")
-            .executes(c -> ok(Timers.toggle()))
+            .executes(c -> { Screens.open(dev.jessentials.ui.TimerScreen::new); return 1; })
+            .then(literal("toggle").executes(c -> ok(Timers.toggle())))
             .then(literal("start").executes(c -> ok(Timers.start())))
             .then(literal("stop").executes(c -> ok(Timers.stop())))
             .then(literal("lap").executes(c -> ok(Timers.lap())))

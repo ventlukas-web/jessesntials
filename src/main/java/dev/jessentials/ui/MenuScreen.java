@@ -61,13 +61,23 @@ public class MenuScreen extends JScreen {
 
         if (cat == Category.THEMES) { buildThemes(); return; }
 
+        // Schnellzugriff im Bereich Tools: die Fenster direkt oeffnen
+        int qTop = 0;
+        if (cat == Category.TOOLS) {
+            String[] ql = {"Rechner", "Notizen", "Timer & Stoppuhr"};
+            Runnable[] qa = {() -> Screens.open(CalculatorScreen::new), () -> Screens.open(NotesScreen::new), () -> Screens.open(TimerScreen::new)};
+            int qw = (gridW - 8) / 3;
+            for (int i = 0; i < 3; i++) button(ql[i], qa[i], gridX + i * (qw + 4), top + 4, qw, 18, ACCENT);
+            qTop = 24;
+        }
+
         // Feature-Karten
         shown = Features.in(cat);
         if (sel == null || sel.category != cat) sel = shown.isEmpty() ? null : shown.get(0);
         int cw = 148, ch = 34, gap = 6;
         int cols = Math.max(1, (gridW + gap) / (cw + gap));
         cw = (gridW - (cols - 1) * gap) / cols;
-        int rowsFit = Math.max(1, (bottom - top - 24) / (ch + gap));
+        int rowsFit = Math.max(1, (bottom - top - 24 - qTop) / (ch + gap));
         perPageCards = cols * rowsFit;
         int pages = Math.max(1, (shown.size() + perPageCards - 1) / perPageCards);
         cardPage = Math.max(0, Math.min(cardPage, pages - 1));
@@ -75,7 +85,7 @@ public class MenuScreen extends JScreen {
             int idx = cardPage * perPageCards + k;
             if (idx >= shown.size()) break;
             Feature f = shown.get(idx);
-            int cx = gridX + (k % cols) * (cw + gap), cy = top + 4 + (k / cols) * (ch + gap);
+            int cx = gridX + (k % cols) * (cw + gap), cy = top + 4 + qTop + (k / cols) * (ch + gap);
             cards.add(new int[]{cx, cy, cw, ch, idx});
             ButtonWidget main = button(() -> "", () -> { sel = f; setPage = 0; clearAndInit(); }, cx, cy, f.hasToggle() ? cw - 30 : cw, ch, () -> GHOST);
             main.setMessage(Text.literal(f.name));

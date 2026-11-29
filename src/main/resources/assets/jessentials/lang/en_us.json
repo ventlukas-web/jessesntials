@@ -4,5 +4,8 @@
   "key.jessentials.toggle": "Toggle Twitch Chat",
   "key.jessentials.hud": "Move HUDs",
   "key.jessentials.fullbright": "Toggle Fullbright",
-  "key.jessentials.shot": "Screenshot without HUD"
+  "key.jessentials.shot": "Screenshot without HUD",
+  "key.jessentials.calc": "Open Calculator",
+  "key.jessentials.notes": "Open Notes",
+  "key.jessentials.timer": "Open Timer & Stopwatch"
 }

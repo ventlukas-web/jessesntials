@@ -4,5 +4,8 @@
   "key.jessentials.toggle": "Twitch-Chat ein-/ausblenden",
   "key.jessentials.hud": "HUDs verschieben",
   "key.jessentials.fullbright": "Fullbright an/aus",
-  "key.jessentials.shot": "Screenshot ohne HUD"
+  "key.jessentials.shot": "Screenshot ohne HUD",
+  "key.jessentials.calc": "Rechner öffnen",
+  "key.jessentials.notes": "Notizen öffnen",
+  "key.jessentials.timer": "Timer & Stoppuhr öffnen"
 }

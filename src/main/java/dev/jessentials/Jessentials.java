@@ -59,7 +59,7 @@ import org.lwjgl.glfw.GLFW;
 public class Jessentials implements ClientModInitializer {
     public static final String ID = "jessentials";
 
-    public static KeyBinding menuKey, chatKey, hudKey, fullbrightKey, shotKey;
+    public static KeyBinding menuKey, chatKey, hudKey, fullbrightKey, shotKey, calcKey, notesKey, timerKey;
     /** Twitch-Chat per Taste ausgeblendet (Verbindung bleibt). */
     public static boolean hidden;
 
@@ -135,6 +135,9 @@ public class Jessentials implements ClientModInitializer {
         hudKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.jessentials.hud", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
         fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.jessentials.fullbright", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
         shotKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.jessentials.shot", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, cat));
+        calcKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.jessentials.calc", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
+        notesKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.jessentials.notes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
+        timerKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.jessentials.timer", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
 
         ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
             JessiUpdater.start();
@@ -153,6 +156,9 @@ public class Jessentials implements ClientModInitializer {
                 if (f != null) { f.toggle(); Chat.bar("Fullbright " + (f.isOn() ? "an" : "aus")); }
             }
             while (shotKey.wasPressed()) Screenshot.take(true);
+            while (calcKey.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new dev.jessentials.ui.CalculatorScreen(null));
+            while (notesKey.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new dev.jessentials.ui.NotesScreen(null));
+            while (timerKey.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new dev.jessentials.ui.TimerScreen(null));
             Screens.tick(mc);
             dev.jessentials.core.FeatureKeys.tick(mc);
             Features.tick(mc);
