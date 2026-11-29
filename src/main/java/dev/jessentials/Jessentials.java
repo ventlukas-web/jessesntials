@@ -90,6 +90,7 @@ public class Jessentials implements ClientModInitializer {
         Features.add(new ShinyRain());
         Features.add(new LowHpWarning());
         Features.add(new Watermark());
+        Features.add(new dev.jessentials.visual.MenuDesign());
         Features.add(new Auction());
         Features.add(new Giveaway());
         Features.add(new Advertising());
