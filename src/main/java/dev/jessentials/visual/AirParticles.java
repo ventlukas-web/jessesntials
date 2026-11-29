@@ -30,12 +30,12 @@ public class AirParticles extends Feature implements Overlay {
 
     public AirParticles() {
         super("air", "Luft-Partikel", "Weiche, leuchtende Lichtkugeln um dich herum (clean, mit Glow).", Category.VISUALS, false);
-        ints("density", "Anzahl", 2, List.of(1, 2, 3), List.of("Wenig", "Mittel", "Viel"));
+        ints("density2", "Anzahl", 3, List.of(1, 2, 3, 4, 5), List.of("Wenig", "Mittel", "Viel", "Sehr viel", "Extrem"));
         ints("size", "Größe", 2, List.of(1, 2, 3), List.of("Klein", "Mittel", "Groß"));
         bool("glow", "Glow", true);
     }
 
-    private int max() { return switch (i("density", 2)) { case 1 -> 18; case 3 -> 60; default -> 34; }; }
+    private int max() { return switch (i("density2", 3)) { case 1 -> 30; case 2 -> 60; case 4 -> 160; case 5 -> 240; default -> 100; }; }
 
     @Override
     public void tick(MinecraftClient mc) {

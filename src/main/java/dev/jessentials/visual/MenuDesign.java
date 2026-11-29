@@ -93,10 +93,16 @@ public class MenuDesign extends Feature {
             for (int k = 4; k >= 1; k--) disc(ctx, (float) px, (float) py, r * k / 4f, Gfx.alpha(col, 7 + (4 - k) * 3));
         }
         // feine Punkte
-        for (int i = 0; i < 40; i++) {
-            int px = (int) (hash(i + 100) * w), py = (int) ((hash(i + 200) * h - t * (4 + 8 * hash(i + 300))) % h);
+        for (int i = 0; i < 160; i++) {
+            int px = (int) (hash(i + 1000) * w + Math.sin(t * 0.4 + i) * 3), py = (int) ((hash(i + 2000) * h - t * (4 + 10 * hash(i + 3000))) % h);
             if (py < 0) py += h;
-            ctx.fill(px, py, px + 1, py + 1, Gfx.alpha(Gfx.lerp(Gfx.ACC1, Gfx.ACC2, (float) hash(i + 400)), 120));
+            int col = Gfx.lerp(Gfx.ACC1, Gfx.ACC2, (float) hash(i + 4000));
+            if (i % 5 == 0) { // groessere, leuchtende Punkte
+                int a = (int) (90 + 70 * Math.sin(t * 1.3 + i));
+                ctx.fill(px - 2, py - 1, px + 3, py + 2, Gfx.alpha(col, 30));
+                ctx.fill(px - 1, py - 2, px + 2, py + 3, Gfx.alpha(col, 30));
+                ctx.fill(px, py, px + 2, py + 2, Gfx.alpha(col, a));
+            } else ctx.fill(px, py, px + 1, py + 1, Gfx.alpha(col, 70 + (int) (60 * hash(i + 5000))));
         }
         // Vignette
         int v = Math.max(20, h / 5);
