@@ -101,7 +101,6 @@ public class Jessentials implements ClientModInitializer {
         Features.add(new FpsBoost());
         Features.add(new MusicFeature());
         Features.add(new JoinButton());
-        Features.add(new dev.jessentials.tools.Trailer());
         Features.add(new UpdateFeature());
         Features.init();
 
