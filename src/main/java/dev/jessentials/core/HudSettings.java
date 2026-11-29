@@ -13,6 +13,7 @@ public class HudSettings extends Feature {
             List.of(0.75f, 1.0f, 1.25f, 1.5f), List.of("75 %", "100 %", "125 %", "150 %")));
         custom(Setting.choice("Hintergrund", () -> Store.integer("hud", "bg", 65), v -> Store.put("hud", "bg", v),
             List.of(0, 35, 50, 65, 80, 95), List.of("0 %", "35 %", "50 %", "65 %", "80 %", "95 %")));
+        custom(Setting.toggle("HUDs übereinander erlauben", () -> Store.bool("hud", "overlap", true), v -> Store.put("hud", "overlap", v)));
         action("HUDs verschieben", () -> Screens.open(HudEditorScreen::new));
         action("Alle Positionen zurücksetzen", () -> { for (HudFeature h : Features.huds()) h.resetPos(); });
     }

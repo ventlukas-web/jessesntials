@@ -54,7 +54,15 @@ public final class Layout {
     }
 
     /** Position fuer ein HUD bestimmen und die Flaeche als belegt eintragen. */
+    /** HUDs duerfen uebereinander liegen (Einstellung in "HUD allgemein", Standard an). */
+    public static boolean overlapAllowed() { return Store.bool("hud", "overlap", true); }
+
     public static float[] resolveFor(HudFeature f, float x, float y, float w, float h, int sw, int sh) {
+        // Selbst platzierte HUDs bleiben genau dort, auch auf anderen HUDs
+        if (overlapAllowed() && f.moved()) {
+            OCC.add(new float[]{x, y, w, h});
+            return new float[]{x, y};
+        }
         float[] c = CACHE.get(f.id);
         long now = System.currentTimeMillis();
         float[] r;

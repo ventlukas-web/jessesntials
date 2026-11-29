@@ -30,6 +30,9 @@ public class HudEditorScreen extends JScreen {
         button("+", () -> Store.put("hud", "scale", Math.min(2.0f, HudFeature.scale() + 0.25f)), cx - 58, height - 26, 20, 18, PLAIN);
         button("Zurücksetzen", () -> { for (HudFeature h : Features.huds()) h.resetPos(); }, cx - 32, height - 26, 80, 18, PLAIN);
         button("Fertig", this::close, cx + 52, height - 26, 76, 18, ACCENT);
+        button(() -> dev.jessentials.core.Layout.overlapAllowed() ? "Übereinander: an" : "Übereinander: aus",
+            () -> Store.put("hud", "overlap", !dev.jessentials.core.Layout.overlapAllowed()), cx - 128, height - 48, 256, 18,
+            () -> dev.jessentials.core.Layout.overlapAllowed() ? ACCENT : PLAIN);
     }
 
     @Override
@@ -38,10 +41,7 @@ public class HudEditorScreen extends JScreen {
         ctx.fill(0, 0, width, height, 0x40000000);
         for (int x = 0; x < width; x += 20) ctx.fill(x, 0, x + 1, height, 0x0CFFFFFF);
         for (int y = 0; y < height; y += 20) ctx.fill(0, y, width, y + 1, 0x0CFFFFFF);
-    }
-
-    @Override
-    protected void foreground(DrawContext ctx, int mx, int my, float delta) {
+        // HUDs im Hintergrund zeichnen: Knoepfe und Texte des Editors liegen immer darueber
         MinecraftClient mc = MinecraftClient.getInstance();
         boolean twitch = JessiConfig.get().enabled;
         dev.jessentials.core.Layout.begin(ctx, mc, true);
@@ -50,23 +50,40 @@ public class HudEditorScreen extends JScreen {
             dev.jessentials.core.Layout.occupied().add(new float[]{TwitchHud.bx, TwitchHud.by, TwitchHud.bw, TwitchHud.bh});
         }
         Features.renderHud(ctx, mc, true);
-        handleDrag(mx, my, twitch);
-
-        List<HudFeature> huds = Features.huds();
-        for (HudFeature h : huds) {
+        handleDrag(mouseX, mouseY, twitch);
+        for (HudFeature h : Features.huds()) {
             if (!h.drawn) continue;
-            boolean act = h == drag, hover = inside(mx, my, h.bx, h.by, h.bw, h.bh);
+            boolean act = h == drag, hover = inside(mouseX, mouseY, h.bx, h.by, h.bw, h.bh);
             Gfx.outline(ctx, (int) h.bx - 2, (int) h.by - 2, (int) h.bw + 4, (int) h.bh + 4, act ? Gfx.TEXT : hover ? Gfx.ACC1 : Gfx.alpha(Gfx.ACC1, 0x70));
-            if (hover || act) ctx.drawTextWithShadow(textRenderer, h.name, (int) h.bx, (int) h.by - 12, Gfx.ACC1);
         }
         if (twitch) {
-            boolean hover = inside(mx, my, TwitchHud.bx, TwitchHud.by, TwitchHud.bw, TwitchHud.bh);
+            boolean hover = inside(mouseX, mouseY, TwitchHud.bx, TwitchHud.by, TwitchHud.bw, TwitchHud.bh);
             Gfx.outline(ctx, (int) TwitchHud.bx - 2, (int) TwitchHud.by - 2, (int) TwitchHud.bw + 4, (int) TwitchHud.bh + 4,
                 dragTwitch ? Gfx.TEXT : hover ? Gfx.ACC1 : Gfx.alpha(Gfx.ACC1, 0x70));
-            if (hover || dragTwitch) ctx.drawTextWithShadow(textRenderer, "Twitch-Chat", (int) TwitchHud.bx, (int) TwitchHud.by - 12, Gfx.ACC1);
         }
-        String t = textRenderer.trimToWidth("HUDs mit der linken Maustaste ziehen · ausgeschaltete HUDs im Menü (J) einschalten", width - 20);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(t), (width - textRenderer.getWidth(t)) / 2, height - 40, Gfx.TEXT);
+    }
+
+    /** Beschriftung mit eigenem dunklen Hintergrund, damit sie auf HUDs lesbar bleibt und nichts durchmischt. */
+    private void label(DrawContext ctx, String s, float hx, float hy, float hh) {
+        int w = textRenderer.getWidth(s) + 8, x = (int) Math.max(2, Math.min(width - w - 2, hx));
+        int y = (int) hy - 14;
+        if (y < 2) y = (int) (hy + hh + 3);
+        Gfx.round(ctx, x, y, w, 12, 0, 0xF0000000 | (Gfx.BG & 0xFFFFFF));
+        ctx.drawText(textRenderer, s, x + 4, y + 2, Gfx.ACC1, false);
+    }
+
+    @Override
+    protected void foreground(DrawContext ctx, int mx, int my, float delta) {
+        HudFeature top = null;
+        for (HudFeature h : Features.huds()) if (h.drawn && (h == drag || inside(mx, my, h.bx, h.by, h.bw, h.bh))) top = h;
+        if (drag != null) top = drag;
+        if (top != null) label(ctx, top.name, top.bx, top.by, top.bh);
+        else if (JessiConfig.get().enabled && (dragTwitch || inside(mx, my, TwitchHud.bx, TwitchHud.by, TwitchHud.bw, TwitchHud.bh)))
+            label(ctx, "Twitch-Chat", TwitchHud.bx, TwitchHud.by, TwitchHud.bh);
+        String t = textRenderer.trimToWidth("HUDs mit der linken Maustaste ziehen · ausgeschaltete HUDs im Menü (J) einschalten", width - 30);
+        int tw = textRenderer.getWidth(t) + 12, tx = (width - tw) / 2, ty = height - 66;
+        Gfx.round(ctx, tx, ty, tw, 13, 0, 0xF0000000 | (Gfx.BG & 0xFFFFFF));
+        ctx.drawText(textRenderer, Text.literal(t), tx + 6, ty + 3, Gfx.TEXT, false);
     }
 
     private static boolean inside(int mx, int my, float x, float y, float w, float h) { return mx >= x && mx <= x + w && my >= y && my <= y + h; }
@@ -74,7 +91,7 @@ public class HudEditorScreen extends JScreen {
     private void handleDrag(int mx, int my, boolean twitch) {
         long win = MinecraftClient.getInstance().getWindow().getHandle();
         boolean down = GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-        if (down && !wasDown && my < height - 30) {
+        if (down && !wasDown && my < height - 70) {
             drag = null; dragTwitch = false;
             if (twitch && inside(mx, my, TwitchHud.bx, TwitchHud.by, TwitchHud.bw, TwitchHud.bh)) { dragTwitch = true; gx = mx - TwitchHud.bx; gy = my - TwitchHud.by; }
             for (HudFeature h : Features.huds()) {
@@ -90,7 +107,11 @@ public class HudEditorScreen extends JScreen {
         } else if (!down) {
             if (dragTwitch) JessiConfig.get().save();
             // Losgelassen auf belegter Flaeche: das HUD bleibt an der freien Stelle, an die es ausgewichen ist
-            if (drag != null && drag.drawn) { drag.moveTo(drag.bx / width, drag.by / height); Store.saveNow(); }
+            if (drag != null && drag.drawn) {
+                // Ueberlappen erlaubt: genau dort lassen; sonst an die freie Stelle setzen, an die es ausgewichen ist
+                if (!dev.jessentials.core.Layout.overlapAllowed()) drag.moveTo(drag.bx / width, drag.by / height);
+                Store.saveNow();
+            }
             drag = null; dragTwitch = false;
         }
         wasDown = down;
