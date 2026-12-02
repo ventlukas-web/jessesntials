@@ -67,6 +67,23 @@ final class Commands {
                 .then(literal("end").executes(c -> { Auction.get().finish(false); return 1; }))
                 .then(literal("cancel").executes(c -> { Auction.get().finish(true); return 1; }))
                 .then(literal("status").executes(c -> { Auction.get().status(); return 1; }))
+                .then(literal("pause").executes(c -> { Auction.get().pause(true); return 1; }))
+                .then(literal("resume").executes(c -> { Auction.get().pause(false); return 1; }))
+                .then(literal("stats").executes(c -> { Auction.get().stats(); return 1; }))
+                .then(literal("history").executes(c -> { Auction.get().history(); return 1; }))
+                .then(literal("tpa").executes(c -> { Auction.get().tpa(false); return 1; }))
+                .then(literal("tpahere").executes(c -> { Auction.get().tpa(true); return 1; }))
+                .then(literal("reset").executes(c -> { Auction.get().resetBids(); return 1; }))
+                .then(literal("next").executes(c -> ok(Auction.get().startNext())))
+                .then(literal("queue")
+                    .executes(c -> { var q = Auction.get().queue(); Chat.info("Warteschlange: " + q.size()); for (int k = 0; k < q.size(); k++) Chat.info((k + 1) + ". " + q.get(k).item() + " · " + Payments.fmt(q.get(k).start()) + " · " + Timers.fmtSec(q.get(k).sec())); return 1; })
+                    .then(literal("clear").executes(c -> { Auction.get().queue().clear(); Chat.info("Warteschlange geleert."); return 1; }))
+                    .then(literal("add").then(argument("startgebot", StringArgumentType.word()).then(argument("dauer", StringArgumentType.word())
+                        .then(argument("item", StringArgumentType.greedyString()).executes(c -> {
+                            String err = Auction.get().enqueue(StringArgumentType.getString(c, "item"), Payments.parseAmount(StringArgumentType.getString(c, "startgebot")),
+                                Timers.parseDuration(StringArgumentType.getString(c, "dauer")), 0, 0);
+                            return ok(err);
+                        }))))))
                 .then(literal("extend").then(argument("sekunden", IntegerArgumentType.integer(1, 3600))
                     .executes(c -> { Auction.get().extend(IntegerArgumentType.getInteger(c, "sekunden")); return 1; }))));
         }
